@@ -9,6 +9,8 @@ Online multiplayer aardrijkskundespel voor 2 tot 6 spelers, ook op de telefoon. 
 | `index.html` | Hele spel (HTML, CSS, JS) |
 | `data/countries.geojson` | Landgrenzen (Natural Earth 50m, 234 landen, zonder Antarctica) |
 | `data/countries.json` | Hintdata per land (continent, talen, valuta, buurlanden, staatsvorm, export, religie, enz.) |
+| `data/cities.json` | 7201 steden voor Capital Drop (Natural Earth 10m populated places, publiek domein): naam (en, nl), plek, land, inwoners, kaartrang, hoofdstad of niet |
+| `tools/build-cities.py` | Maakt `data/cities.json` opnieuw uit het bestand van Natural Earth |
 
 ## Online zetten via GitHub Pages
 
@@ -108,6 +110,7 @@ punten = 1000 x nauwkeurigheid x hintfactor x tijdfactor
 | Nederland | Goed 1. Fout: 0,25 x e^(-d/10 km), d = afstand van de plek tot jouw plaats |
 | Straatjacht | e^(-(d-20 m)/(0,17 x straal)) x (0,85 + 0,15 x deel ongebruikte scans) |
 | Darts | e^(-(d-25 km)/1500 km), geschaald per continent. x2: dubbel binnen de binnenring, anders 0 |
+| Capital Drop | e^(-(d-roos)/afval). De afval hangt af van de stad: continent, moeilijkheid, bekendheid en grootte van het land. Wie als enige het dichtst bij zit: +150 |
 | Silhouet | Als Satelliet. De plek is het punt in het hoofddeel dat het dichtst bij het midden ligt |
 | Tekenen | Raders als Silhouet. Tekenaar: het gemiddelde van de punten van de raders |
 | Grens trekken | 0,6 x min(1, (overlap / 0,85)²) + 0,4 x overlap / beste overlap van de ronde. Geen hints en geen tijdbonus |
@@ -221,6 +224,20 @@ Kies in de lobby de modus **Darts**. Je ziet een plek (satelliet of straatfoto) 
 * Op het uitslagscherm zie je het dartbord rond de plek en ieders pijltje met afstand.
 * Ringen en afval staan in `CONFIG.darts`. Afstand is over de bol (`gcKm`), niet plat.
 
+## Capital Drop
+
+Kies in de lobby de modus **Capital Drop**. Je krijgt de naam van een stad en zet je speld op een lege kaart (land en zee, zonder namen).
+
+* **Tik** op de kaart om je speld te zetten (verzetten mag), **Drop** zet hem vast. Niet vastgezet? Dan telt je speld bij het einde van de tijd, zonder tijdbonus.
+* **Steden** komen uit `data/cities.json`: 7201 plaatsen uit Natural Earth, van Tokio tot kleine plaatsen. Er staat nergens een lijst met makkelijke of moeilijke steden. Het spel rekent per stad een **bekendheid** uit (0 tot 1) uit de gegevens zelf: hoe groot de stad op kaarten staat (kaartrang), het aantal inwoners en of het een hoofdstad is (`CONFIG.drop.fame`, `dropFame`).
+* **Moeilijkheid** kiest waar de steden vandaan komen (`CONFIG.drop.pick`): makkelijk vooral hoofdsteden en wereldsteden, normaal ook grote steden en kleine hoofdsteden, moeilijk vooral onbekende plaatsen. Bekende steden blijven op elk niveau af en toe komen (`known`). Landen met honderden steden (VS, Rusland, China) worden gedempt (`spread`), zodat ze niet elke ronde vullen.
+* **Punten**: binnen de roos alles, daarna e^(-afstand/afval). De afval (en dus de roos en de ringen) is per stad anders: basis 700 km op de wereldkaart, keer het continent (zelfde schaal als Darts), keer de moeilijkheid (makkelijk 1,35, moeilijk 0,75), ruimer voor een onbekende stad (tot 1,8 keer) en naar de grootte van het land of eiland waar de stad op ligt (0,6 tot 1,6 keer). Zo is 300 km ernaast in Rusland knap en in Nederland ver mis. Zie `dropSpec`.
+* **Dichtst bij**: met minstens twee spelden krijgt wie als enige het dichtst bij zit +150 (`closest`), ook als de rest beter is in hints en tijd. In een duel niet: daar is de rondewinst er al.
+* **Hints** kosten punten zoals overal: werelddeel, regio, soort stad en inwoners, vlag, land, en de ligging ten opzichte van de bekendste andere stad in dat land. Makkelijk geeft het land meteen, moeilijk geeft geen ligging.
+* **Kaart**: onze eigen landvormen, geen tegels. Makkelijk en normaal tonen landsgrenzen, moeilijk alleen land en zee.
+* **Sabotage**: Blackout laat het land bijna in de zee wegzakken en haalt de grenzen weg. Delusion geeft hints over een andere stad in een ander land.
+* Op het uitslagscherm zie je de ringen van die stad en ieders speld met afstand.
+
 ## Silhouet
 
 Kies in de lobby de modus **Silhouet**. Je ziet alleen de omtrek van een land op een leeg vel, en je raadt het land.
@@ -311,7 +328,7 @@ punten = 1000 x (0,6 x eigen + 0,4 x ronde)
 
 * Op het uitslagscherm zie je per speler de tekening over het echte land, op de lege kaart. De beste krijgt een gouden rand.
 * Continent, kleine landen en verdeling (gelijk of naar oppervlakte) werken zoals bij Satelliet. Aantal hints, hint elke en soorten hints zijn hier verborgen.
-* **Sabotage:** Blackout laat de kaart staan maar verbergt je eigen lijnen (blind tekenen). Jetlag werkt gewoon. Delusion wacht op de volgende ronde met hints.
+* **Sabotage:** Blackout laat de kaart staan maar verbergt je eigen lijnen (blind tekenen). Plunder werkt gewoon. Delusion wacht op de volgende ronde met hints.
 * **Netwerk:** de host stuurt het stuk kaart (drie getallen) en na afloop de lussen (gehele getallen op een vel van 1000 x 1000, hoogstens 30 lussen en 1200 punten). Elke speler bouwt kaart en uitslag zelf uit de eigen GeoJSON.
 * Instellingen staan in `CONFIG.trace`.
 
@@ -344,7 +361,7 @@ Lobby-optie, standaard uit. Na elke ronde (elke modus, ook de laatste) is er 1 o
 Lobby-optie, standaard aan. Alleen met minstens één andere speler (niet solo).
 
 * Weg = de pagina is verborgen (ander tabblad, andere app, scherm op slot) of een ander venster heeft de focus (`visibilitychange`, `blur`, `focus`).
-* Elke speler meldt zelf aan de host of hij weg is (`away`). De host telt alleen tijd waarin er voor die speler een vraag openstaat: een ronde waarin hij nog moet antwoorden (niet als tekenaar, niet als zijn Jetlag-tijd op is, niet tijdens het zoeken naar een foto) of een open snelle ronde.
+* Elke speler meldt zelf aan de host of hij weg is (`away`). De host telt alleen tijd waarin er voor die speler een vraag openstaat: een ronde waarin hij nog moet antwoorden (niet als tekenaar, niet tijdens het zoeken naar een foto) of een open snelle ronde.
 * Per keer weg: na 1 s de eerste -100, daarna elke 2 s weer -100. Gaat direct van de stand af, ook onder nul.
 * Anderen zien live een rode badge "weg" bij de naam en een zwevende -100. Wie terugkomt krijgt een melding met het totaal. In de uitslag staat de straf als rode badge.
 * Ziet niet: een tweede telefoon of laptop, of een gesplitst scherm waarin de game zichtbaar blijft. Telt wel: een binnenkomend gesprek, een melding openen, het scherm op slot.
@@ -359,14 +376,16 @@ Zet in de lobby **Sabotage** aan (vanaf 2 spelers). Spelers krijgen kaarten en s
 |---|---|---|
 | **Blackout** | Het doelwit ziet de kaart, foto, vorm of tekening niet meer. Hints werken nog. Straatjacht: alleen het satellietbeeld valt weg | Meteen, of de hele volgende ronde als je hem op het uitslagscherm speelt |
 | **Delusion** | Alle hints van het doelwit gaan over een ander, willekeurig land uit hetzelfde werelddeel (zelfde soorten hints, andere antwoorden). Het doelwit hoort niets | Altijd de volgende ronde. Komt uit op het uitslagscherm |
-| **Jetlag** | De klok van het doelwit loopt twee keer zo snel. Tijd op: invoer dicht | Meteen, of vanaf de start van de volgende ronde |
+| **Plunder** | Wie de kaart speelt kaapt 30% van de punten die het doelwit die ronde haalt (na duel, x2 en vuurreeks). Het doelwit levert dat in. Raakt ook wie al geantwoord heeft. Wie niets haalt, verliest niets | Meteen, of de hele volgende ronde als je hem op het uitslagscherm speelt |
 
 * **Varianten:** willekeurige speler (gewone rand), kies een speler (zilver), iedereen (goud).
 * **Kaarten krijgen (lader):** elke speler heeft een lader van 0 tot 100, het lege kaartje naast je hand. Hij begint op 60 en krijgt er na elke ronde 30 (koploper) tot 50 (laatste) bij, ertussen gelijkmatig. Vol is een kaart, wat over is schuift door. Hoogstens 3 kaarten in je hand: is die vol, dan blijft de lader vol staan tot er plek is.
 * **Hoe vaak:** niemand heeft een kaart in ronde 1. Over 10 rondes krijgt de koploper er 3, het midden 4 en de laatste 5 (was 5 voor iedereen). Over 5 rondes: 1 voor de koploper, 2 voor de rest (was 3). Na de laatste ronde komt er niets meer.
-* **Instellen:** `CONFIG.sab.charge` (`start`, `lead`, `last`). Hogere getallen is vaker kaarten. Wie achter staat krijgt ook vaker een sterke variant (`CONFIG.sab.odds`).
+* **Instellen:** `CONFIG.sab.charge` (`start`, `lead`, `last`). Hogere getallen is vaker kaarten. In de lobby kies je Veel (standaard) of Minder: bij Minder telt de lading voor `CONFIG.sab.less` procent (45), dus 55% minder vaak een kaart. Wie achter staat krijgt ook vaker een sterke variant (`CONFIG.sab.odds`).
 * **Spelen:** hoogstens één kaart per ronde. Tik op een kaartje naast de chatknop.
 * De tekenaar is niet te raken: een kaart die op hem wacht, wacht een ronde langer.
+* **Plunder instellen:** `CONFIG.sab.loot` is het percentage, `CONFIG.sab.maxLoot` het aantal kapers dat hetzelfde doelwit in één ronde kan raken (2, samen dus hoogstens 60%). Het doelwit ziet het aan zijn score in beeld, de buit staat op het uitslagscherm bij de punten.
+* **Kaarten in beeld:** elke kaart toont de schijf en wat de kaart ermee doet. Een gespeelde kaart komt met de rug naar voren binnen en draait om, en er trekt kort iets over het scherm (maanschaduw, kaperschip, spiraal). Dat laatste staat uit als bewegingen uit staan. In de lobby speelt een tik op een kaart het voorproefje af.
 * `CONFIG.sab.mix: true` laat Delusion elke hint uit een ander land halen (losse onzin in plaats van één vals spoor).
 * Alles staat in de gewone snapshot, net als de plek van de ronde. Wie in de browser zoekt kan het vinden.
 * Het eindscherm toont de saboteur, het mikpunt en het aantal gespeelde kaarten.
@@ -394,11 +413,11 @@ Kies in de lobby **Toernooi** (de gouden knop onderaan). Eén potje met meerdere
 
 | Instelling | Opties | Wat het doet |
 |---|---|---|
-| Modi | Satelliet, Straatbeeld, Nederland, Straatjacht, Darts, Silhouet, Tekenen, Grens trekken (minstens één) | Welke modi meedoen. Tekenen valt weg als je alleen speelt |
+| Modi | Satelliet, Straatbeeld, Nederland, Straatjacht, Darts, Capital Drop, Silhouet, Tekenen, Grens trekken (minstens één) | Welke modi meedoen. Tekenen valt weg als je alleen speelt |
 | Volgorde | Door elkaar, Om de beurt, Per blok | Door elkaar: evenveel per modus, nooit twee keer dezelfde na elkaar als het kan. Om de beurt: vaste rij die herhaalt. Per blok: eerst alle rondes van de ene modus, dan de volgende |
 | Rondes | 3 tot 30 (teller, vasthouden gaat sneller) | Eronder staat hoeveel rondes elke modus krijgt |
 | Moeilijkheid | Makkelijk, Normaal, Moeilijk, Oplopend | Oplopend: eerste derde makkelijk, dan normaal, laatste derde moeilijk |
-| Continenten | Europa, Amerika, Azië, Oceanië, Afrika | Voor Satelliet, Straatbeeld, Darts, Silhouet, Tekenen en Grens trekken. Per ronde één continent, naar het aantal landen (of oppervlakte), zodat de ringen bij Darts kloppen |
+| Continenten | Europa, Amerika, Azië, Oceanië, Afrika | Voor Satelliet, Straatbeeld, Darts, Capital Drop, Silhouet, Tekenen en Grens trekken. Per ronde één continent, naar het aantal landen (of oppervlakte), zodat de ringen bij Darts kloppen |
 | Provincies | De 12 provincies | Voor Nederland en Straatjacht. Raken de plaatsen op, dan eerst andere plaatsen in die provincies, pas daarna een herhaling |
 | Plaatsen, Straatjacht speelt in, Beeld | Als in de losse modi | Alleen zichtbaar als een modus die ze gebruikt meedoet |
 | Finale telt dubbel | Aan of uit | Laatste ronde x2 punten |
@@ -411,7 +430,7 @@ Kies in de lobby **Toernooi** (de gouden knop onderaan). Eén potje met meerdere
 
 ## Avatars en kleuren
 
-Avatar en kleur kies je in twee uitklapmenu's in de lobby. De avatarlijst heeft 24 opties: letter, hengelaarsvis, vliegenzwam, dwaallicht, gekke bek, sterrenslak, appel, ufo, badeend, cactus, uil, spook, robot, schedel, boterham, deftige inktvis, huilende ui, kies, kabouter, klomp met tulp, kwal, cycloop, wolk op laarzen en xavi. Een opgeslagen avatar die niet meer bestaat valt terug op de letter (`avKey`). De kleurlijst heeft 24 kleuren en een kleurkiezer voor elke `#rrggbb`. Bij een lichte kleur wordt het icoon automatisch donker (`isLight` in `index.html`), zodat het altijd zichtbaar blijft.
+Avatar en kleur kies je in twee uitklapmenu's in de lobby. De avatarlijst heeft 24 opties: letter, hengelaarsvis, vliegenzwam, dwaallicht, gekke bek, sterrenslak, appel, ufo, badeend, cactus, uil, spook, robot, schedel, boterham, deftige inktvis, huilende ui, kabouter, klomp met tulp, kwal, cycloop, wolk op laarzen, xavi en joe. Een opgeslagen avatar die niet meer bestaat valt terug op de letter (`avKey`). De kleurlijst heeft 24 kleuren en een kleurkiezer voor elke `#rrggbb`. Bij een lichte kleur wordt het icoon automatisch donker (`isLight` in `index.html`), zodat het altijd zichtbaar blijft.
 
 Een avatar toevoegen: een `<symbol id="av-<id>">` (32 bij 32, wit op de spelerskleur, gecentreerd op 16,16) in de sprite bovenin, de id in `AVATARS` en de tekst `av_<id>` in `I18N`.
 
