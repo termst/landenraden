@@ -506,3 +506,8 @@ Het logo is een platte aardschijf met een zijkant. Die vorm komt overal terug.
 ## Bronnen
 
 Natural Earth (publiek domein), world-countries (ODbL), Esri World Imagery, OpenStreetMap en Nominatim (ODbL), CARTO, Panoramax, Leaflet, Pannellum, PeerJS, The Logo Font, The Bold Font.
+
+## Topklim (subsite)
+
+`berg/index.html`: 3D klimspel, solo of multiplayer (zelfde PeerJS-opzet, kamercode van 4 letters, tot 8 spelers). Three.js via jsDelivr, geen build. Bereikbaar op `/berg/`.
+Obstakel 1: een trein die elke 10 s over de hele map rijdt (afwisselend links en rechts, 130 m/s, schema volgt uit de racetijd zodat alle spelers dezelfde trein zien). Geraakt worden zet je terug op je laatste checkpoint (elke 60 m hoogte).
