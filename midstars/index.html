@@ -107,7 +107,7 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
   <div id="card">
     <h2 class="out">Miranda</h2>
     <div class="cls out">Sniper</div>
-    <div class="st out"><span>Health</span><b>2600</b></div>
+    <div class="st out"><span>Health</span><b>3000</b></div>
     <div class="st out"><span>Damage</span><b>1300</b></div>
     <div class="st out"><span>Range</span><b>Long</b></div>
   </div>
@@ -527,7 +527,7 @@ const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 28), new THREE.Me
 ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; scene.add(ring);
 
 // ---------- entities ----------
-const BASE = {hp: 2600, dmg: 1300, sdmg: 2000, range: 25, srange: 33, speed: 5.4, reload: 1.75, bspeed: 75};
+const BASE = {hp: 3000, dmg: 1300, sdmg: 2000, range: 25, srange: 33, speed: 5.4, reload: 1.75, bspeed: 75};
 const NAMES = ['Kees_77', 'nora.b', 'dustwolf', 'Tjitske', 'M0rtimer', 'Huub', 'saskia', 'lonepine', 'Grietje'];
 const COATS = [[0x7a3b5a, 0xe0b23a], [0x2f4f7a, 0xd8d0c0], [0x6b2c25, 0x2b2b2b], [0x3d6e6a, 0xe36a2e], [0x8a6a2a, 0x24435e],
   [0x4b3f6b, 0x9ad15a], [0x7a7a7a, 0xb3362c], [0x2e2e2e, 0xffc928], [0x995a2e, 0x3a6ec9]];
@@ -638,7 +638,7 @@ function popDmg(x, y, z, v, col){
 function damage(f, amt, src){
   if (!f.alive) return;
   f.hp -= amt; f.lastHit = gameTime; f.reveal = Math.max(f.reveal, 0.8);
-  if (src) { src.charge = Math.min(1, src.charge + 0.34); }
+  if (src) { src.charge = Math.min(1, src.charge + 0.5); }
   popDmg(f.x, 2.6, f.z, amt, f.isPlayer ? '#ff8a7a' : '#fff8ea');
   if (src && src.isPlayer || f.isPlayer) sfx.hit();
   if (f.isPlayer) shake = Math.min(1, shake + 0.35);
