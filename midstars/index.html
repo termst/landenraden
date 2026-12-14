@@ -47,18 +47,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* hud */
 #hud .top{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
-.pill{background:rgba(14,32,54,.85);border:3px solid var(--ink);border-radius:8px;padding:2px 14px;font-size:24px;font-weight:400;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.pill{background:rgba(14,32,54,.7);border:3px solid var(--ink);border-radius:8px;padding:2px 14px;font-size:24px;font-weight:400;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 .pill svg{width:22px;height:22px}
 #gasMsg{position:absolute;top:58px;left:50%;transform:translateX(-50%);font-family:var(--disp);font-size:22px;color:#c6ff4a;pointer-events:none}
 #joyL,#joyR,#joyS{position:absolute;border-radius:50%;pointer-events:none}
 #joyL{width:130px;height:130px;margin:-65px 0 0 -65px;border:4px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18)}
 #joyL i,#joyR i,#joyS i{position:absolute;left:50%;top:50%;border-radius:50%}
 #joyL i{width:60px;height:60px;margin:-30px;background:rgba(255,255,255,.7);border:3px solid var(--ink)}
-#atk{position:absolute;right:calc(env(safe-area-inset-right) + 46px);bottom:40px;width:112px;height:112px;border-radius:50%;background:rgba(226,59,46,.55);border:4px solid var(--ink);display:grid;place-items:center}
+#atk{position:absolute;right:calc(env(safe-area-inset-right) + 40px);bottom:34px;width:100px;height:100px;border-radius:50%;background:rgba(226,59,46,.55);border:4px solid var(--ink);display:grid;place-items:center}
 html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
 #atk svg{width:54px;height:54px}
-#sup{position:absolute;right:calc(env(safe-area-inset-right) + 176px);bottom:118px;width:84px;height:84px;border-radius:50%;background:rgba(40,40,40,.6);border:4px solid var(--ink);display:grid;place-items:center;overflow:hidden}
-#sup .fill{position:absolute;left:0;right:0;bottom:0;background:var(--sun);opacity:.55}
+#sup{position:absolute;right:calc(env(safe-area-inset-right) + 150px);bottom:112px;width:76px;height:76px;border-radius:50%;background:rgba(40,40,40,.6);border:4px solid var(--ink);display:grid;place-items:center;overflow:hidden}
+#sup .fill{display:none}
 #sup svg{position:relative;width:40px;height:40px}
 #sup.ready{background:var(--sun);box-shadow:0 0 0 4px rgba(255,201,40,.45)}
 #sup.ready .fill{opacity:0}
@@ -66,15 +66,16 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
 #joyR i,#joyS i{width:58px;height:58px;margin:-29px;border:3px solid var(--ink)}
 #joyR i{background:rgba(255,120,100,.85)}#joyS i{background:rgba(255,215,80,.9)}
 .tag{position:absolute;transform:translate(-50%,-100%);text-align:center;pointer-events:none;white-space:nowrap}
-.tag .nm{-webkit-text-stroke:3px var(--ink);font-size:15px;font-weight:400;line-height:1}
-.tag .hp{margin:2px auto 0;width:70px;height:13px;background:#2b0f0c;border:2px solid var(--ink);border-radius:4px;overflow:hidden;position:relative}
+.tag .nm{-webkit-text-stroke:4px var(--ink);font-size:16px;line-height:1;margin-bottom:3px;opacity:.9}
+.tag .row{display:flex;align-items:center;justify-content:center}
+.tag .cube{position:relative;z-index:1;width:30px;height:30px;margin-right:-8px;display:grid;place-items:center;background:var(--cell);border:3px solid var(--ink);border-radius:6px;color:var(--ink);font-size:18px;line-height:1;transform:rotate(-6deg)}
+.tag .hp{position:relative;width:92px;height:22px;background:#2b0f0c;border:3px solid var(--ink);border-radius:6px;overflow:hidden}
 .tag .hp b{position:absolute;inset:0;background:var(--blood);transform-origin:left}
 .tag.me .hp b{background:var(--leaf)}
-.tag .hp span{position:absolute;inset:-2px 0 0;font-size:12px;line-height:13px;color:#fff;font-weight:400;font-variant-numeric:tabular-nums}
-.tag .am{display:flex;gap:2px;width:70px;margin:2px auto 0}
-.tag .am i{flex:1;height:7px;background:#3a2b10;border:1.5px solid var(--ink);border-radius:2px;position:relative;overflow:hidden}
+.tag .hp span{position:absolute;inset:0;font-size:16px;line-height:16px;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.tag .am{display:flex;gap:3px;width:92px;margin:4px 0 0 14px}
+.tag .am i{flex:1;height:9px;background:#3a2b10;border:2px solid var(--ink);border-radius:3px;position:relative;overflow:hidden}
 .tag .am i b{position:absolute;inset:0;background:#ff9d1c;transform-origin:left}
-.tag .cl{display:inline-block;margin-left:4px;color:var(--cell)}
 .dmg{position:absolute;font-family:var(--disp);font-size:22px;pointer-events:none;transform:translate(-50%,-50%);color:#fff}
 
 /* end */
@@ -117,7 +118,6 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
 <div id="hud" class="layer hide">
   <div class="top">
     <div class="pill out" aria-label="Fighters left"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="#fff8ea" stroke="#1a1410" stroke-width="1.5"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z" fill="#fff8ea" stroke="#1a1410" stroke-width="1.5"/></svg><span id="leftN">10</span></div>
-    <div class="pill out" aria-label="Power cells"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="#3ee0d0" stroke="#1a1410" stroke-width="2"/><path d="M13 7l-4 6h3l-1 4 4-6h-3z" fill="#1a1410"/></svg><span id="cellN">0</span></div>
   </div>
   <div id="gasMsg" class="out hide">Cloud closing in</div>
   <div id="tags" class="layer" style="pointer-events:none"></div>
@@ -471,10 +471,10 @@ const flashGeo = new THREE.SphereGeometry(0.22, 8, 6);
 
 function makeTag(f){
   const el = document.createElement('div'); el.className = 'tag' + (f.isPlayer ? ' me' : '');
-  el.innerHTML = `<div class="nm out">${f.name}<span class="cl"></span></div><div class="hp"><b></b><span></span></div>` +
+  el.innerHTML = `<div class="nm out">${f.isPlayer ? '' : f.name}</div><div class="row"><div class="cube">0</div><div class="hp"><b></b><span></span></div></div>` +
     (f.isPlayer ? '<div class="am"><i><b></b></i><i><b></b></i><i><b></b></i></div>' : '');
   $('tags').appendChild(el);
-  f.tag = el; f.tagHp = el.querySelector('.hp b'); f.tagN = el.querySelector('.hp span'); f.tagC = el.querySelector('.cl');
+  f.tag = el; f.tagHp = el.querySelector('.hp b'); f.tagN = el.querySelector('.hp span'); f.tagC = el.querySelector('.cube');
   f.tagAm = [...el.querySelectorAll('.am b')];
 }
 
@@ -893,11 +893,11 @@ function renderGame(dt){
     if (!f.alive) continue;
     const vis = f.model.visible;
     f.tag.style.display = vis ? '' : 'none'; if (!vis) continue;
-    const [sx, sy] = toScreen(f.x, 3.7 + f.model.userData.body.position.y, f.z);
+    const [sx, sy] = toScreen(f.x, 3.9 + f.model.userData.body.position.y, f.z);
     f.tag.style.left = sx + 'px'; f.tag.style.top = sy + 'px';
     f.tagHp.style.transform = `scaleX(${Math.max(0, f.hp / f.maxHp)})`;
     f.tagN.textContent = Math.ceil(f.hp);
-    f.tagC.textContent = f.cells ? f.cells : '';
+    f.tagC.textContent = f.cells;
     if (f.isPlayer) f.tagAm.forEach((b, i) => { b.style.transform = `scaleX(${Math.max(0, Math.min(1, f.ammo - i))})`; });
   }
   for (let i = dmgTexts.length - 1; i >= 0; i--){
@@ -908,8 +908,8 @@ function renderGame(dt){
   }
   // hud
   $('leftN').textContent = fighters.filter(f => f.alive).length;
-  $('cellN').textContent = player.cells;
-  const sp = $('sup'); sp.classList.toggle('ready', player.charge >= 1); sp.firstElementChild.style.height = (player.charge * 100) + '%';
+  const sp = $('sup'), rdy = player.charge >= 1; sp.classList.toggle('ready', rdy);
+  sp.style.background = rdy ? '' : `conic-gradient(var(--sun) ${player.charge * 360}deg, rgba(30,30,30,.7) 0)`;
   renderer.render(scene, camera);
 }
 
