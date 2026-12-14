@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#131618">
+<title>Topklim | Landenraden</title>
+<style>
+:root{--bg:#131618;--card:#1b1f22;--card2:#252a2d;--line:#353b3f;--ink:#e6eaeb;--mute:#939ca0;--acc:#cf4519;--acc-hi:#f06a3f;--ok:#74c08d;--bad:#ee6a5a;--gold:#e0b04a;--font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:radial-gradient(ellipse at 50% 30%,#232a30,#131618 70%);overflow:auto;z-index:5}
+.screen.on{display:flex}
+h1{margin:0;font-size:clamp(34px,8vw,64px);letter-spacing:.02em;text-transform:uppercase}
+h1 small{display:block;font-size:.28em;color:var(--mute);letter-spacing:.2em;margin-top:4px}
+.sub{color:var(--mute);max-width:420px;text-align:center;line-height:1.45;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;width:min(420px,100%);display:flex;flex-direction:column;gap:10px}
+label{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+input[type=text]{background:#0f1214;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:12px;font:inherit;font-size:16px;width:100%;text-transform:none}
+input#codeIn{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-weight:700}
+.btn{background:var(--acc);color:#fff;border:0;border-bottom:3px solid #8f300f;border-radius:6px;padding:13px 16px;font:inherit;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.btn:hover{background:var(--acc-hi)}.btn:active{transform:translateY(2px);border-bottom-width:1px}
+.btn.alt{background:var(--card2);border-bottom-color:#14181a;color:var(--ink)}.btn.alt:hover{background:#2f3539}
+.btn:disabled{opacity:.4;pointer-events:none}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.err{color:var(--bad);min-height:1.2em;font-size:14px;text-align:center}
+.code{font-size:44px;font-weight:900;letter-spacing:.25em;text-align:center;color:var(--gold)}
+.plist{display:flex;flex-direction:column;gap:6px}
+.pl{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:6px;padding:8px 10px}
+.pl i{width:14px;height:14px;border-radius:50%;flex:none}.pl b{flex:1}.pl em{color:var(--mute);font-style:normal;font-size:12px}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:3}
+#hud.on{display:block}
+.top{position:absolute;left:0;right:0;top:max(10px,env(safe-area-inset-top));display:flex;justify-content:space-between;gap:10px;padding:0 12px}
+.box{background:rgba(19,22,24,.72);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 11px;font-weight:700;backdrop-filter:blur(4px);min-width:0}
+.box small{display:block;color:var(--mute);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.box big{font-size:20px;font-variant-numeric:tabular-nums}
+#prog{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);bottom:120px;width:16px;background:rgba(19,22,24,.6);border:1px solid rgba(255,255,255,.15);border-radius:8px}
+#prog i{position:absolute;left:50%;width:12px;height:12px;margin:0 0 -6px -6px;border-radius:50%;border:2px solid #fff;transition:bottom .2s}
+#prog i.me{width:18px;height:18px;margin:0 0 -9px -9px;z-index:2}
+#prog:after{content:"TOP";position:absolute;top:-18px;left:-6px;font-size:10px;font-weight:800;color:var(--gold)}
+#rank{position:absolute;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);font-size:13px;font-weight:700;display:flex;flex-direction:column;gap:3px}
+#rank div{background:rgba(19,22,24,.72);border-radius:4px;padding:3px 8px}
+#train{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);font-weight:900;font-size:18px;padding:8px 16px;border-radius:6px;background:rgba(19,22,24,.78);border:2px solid var(--line);white-space:nowrap}
+#train.hot{background:#b3261e;border-color:#ffb4a8;animation:blink .35s infinite alternate}
+@keyframes blink{to{background:#6b140f}}
+#msg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:clamp(28px,7vw,64px);font-weight:900;text-transform:uppercase;text-align:center;text-shadow:0 3px 12px rgba(0,0,0,.7);white-space:nowrap}
+#hit{position:absolute;inset:0;background:#b3261e;opacity:0;transition:opacity .6s}
+#hint{position:absolute;left:12px;bottom:12px;font-size:12px;color:#fff;text-shadow:0 1px 4px #000;opacity:.8;line-height:1.5}
+#touch{position:fixed;inset:0;z-index:2;display:none}
+body.touch #touch{display:block}body.touch #hint{display:none}
+#joy{position:absolute;left:22px;bottom:max(24px,env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25)}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.35)}
+#jump{position:absolute;right:26px;bottom:max(34px,env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;background:rgba(207,69,25,.55);border:2px solid rgba(255,255,255,.4);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}
+#fin .code{font-size:34px;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<section class="screen on" id="menu">
+  <h1>Topklim<small>Landenraden</small></h1>
+  <p class="sub">Klim als eerste naar de top van de berg. Onderweg: kliffen, steile hellingen en een trein die door de hele map raast.</p>
+  <div class="card">
+    <label for="nameIn">Naam</label>
+    <input type="text" id="nameIn" maxlength="14" placeholder="Jouw naam" autocomplete="off">
+    <button class="btn" id="bSolo">Solo spelen</button>
+    <button class="btn alt" id="bHost">Kamer maken</button>
+    <div class="row"><input type="text" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off"><button class="btn alt" id="bJoin">Joinen</button></div>
+    <div class="err" id="menuErr"></div>
+  </div>
+  <p class="sub" style="font-size:12px">WASD of pijltjes lopen, spatie springen, shift sprinten, muis kijken (klik op het scherm). Op de telefoon: joystick links, slepen rechts om te kijken.</p>
+  <a href="../" style="color:var(--mute);font-size:13px">Terug naar Landenraden</a>
+</section>
+
+<section class="screen" id="lobby">
+  <h1>Kamer</h1>
+  <div class="card">
+    <label>Code, deel hem met je vrienden</label>
+    <div class="code" id="roomCode">----</div>
+    <div class="plist" id="plist"></div>
+    <button class="btn" id="bStart">Start de race</button>
+    <div class="sub" id="lobbyNote"></div>
+    <button class="btn alt" id="bLeave">Verlaten</button>
+  </div>
+</section>
+
+<section class="screen" id="fin">
+  <h1 id="finTitle">Top bereikt</h1>
+  <div class="card">
+    <div class="code" id="finTime">0:00</div>
+    <div class="plist" id="finList"></div>
+    <button class="btn" id="bKeep">Verder kijken</button>
+    <button class="btn alt" id="bMenu">Naar menu</button>
+  </div>
+</section>
+
+<div id="hud">
+  <div class="top">
+    <div class="box"><small>Hoogte</small><big id="alt">0 m</big></div>
+    <div class="box"><small>Tijd</small><big id="time">0:00</big></div>
+  </div>
+  <div id="train">TREIN</div>
+  <div id="rank"></div>
+  <div id="prog"></div>
+  <div id="msg"></div>
+  <div id="hit"></div>
+  <div id="hint">WASD lopen / spatie springen / shift sprinten / R terug naar checkpoint</div>
+</div>
+<div id="touch"><div id="joy"><i></i></div><div id="jump">SPRING</div></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= CONFIG ================= */
+const CFG = {
+  net: { prefix: 'topklim-v1', server: { host: '0.peerjs.com', port: 443, path: '/', secure: true, key: 'peerjs' },
+    lib: ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'], openMs: 10000, knockMs: 10000 },
+  max: 8,
+  size: 2400, cells: 480,       // kaart van 2400 x 2400 m, rooster van 5 m
+  peak: 600, radius: 900,       // berg: 600 m hoog, voet op 900 m van het midden
+  trackZ: -330,                 // spoor loopt over de hele map op deze z; iedereen start ten noorden ervan en moet dus over
+  train: { period: 10, speed: 130, cars: 4, carLen: 22, gap: 2, startX: 1350 },
+  walk: 8, sprint: 11.5, jump: 12, grav: 30, slide: 1.15, cpEvery: 60, summitR: 30,
+};
+const COLORS = ['#e8543a','#3a8fe8','#f0c030','#4cc46a','#b05ae0','#f08a30','#30c8c8','#e86aa8'];
+
+/* ================= TERREIN ================= */
+const hash = (x, z) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+const sstep = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+function noise(x, z){
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+  const a = hash(xi, zi), b = hash(xi + 1, zi), c = hash(xi, zi + 1), d = hash(xi + 1, zi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+const fbm = (x, z) => noise(x * .004, z * .004) * .55 + noise(x * .012 + 7, z * .012) * .3 + noise(x * .04 + 3, z * .04 + 9) * .15;
+function rawH(x, z){
+  const r = Math.hypot(x, z), rw = r * (1 + .22 * (noise(x * .0022 + 9, z * .0022) - .5)), u = rw / CFG.radius;
+  let h = u < 1 ? CFG.peak * Math.pow(1 - u, 1.15) : 0;
+  h += (fbm(x, z) - .5) * 70 * sstep(0, 60, h);
+  // terrassen: tussen de trappen zitten kliffen, op plekken waar de ruis laag is ligt een helling (de route omhoog)
+  const sp = 48, k = .75 * sstep(.38, .62, noise(x * .009 + 21, z * .009 + 5)) * (1 - sstep(.8 * CFG.peak, .95 * CFG.peak, h)) * sstep(25, 70, h);
+  const f = h / sp, fl = Math.floor(f), st = (fl + sstep(.72, 1, f - fl)) * sp;
+  h += (st - h) * k;
+  h = h + (CFG.peak * .97 - h) * (1 - sstep(10, 45, r)) * sstep(CFG.peak * .85, CFG.peak * .95, h);
+  return Math.max(0, h);
+}
+const NX = CFG.cells + 1, CELL = CFG.size / CFG.cells, HALF = CFG.size / 2;
+const grid = new Float32Array(NX * NX);
+(function build(){
+  const T = new Float32Array(NX);
+  for (let i = 0; i < NX; i++){ let s = 0; for (let k = -4; k <= 4; k++) s += rawH(-HALF + i * CELL + k * 40, CFG.trackZ); T[i] = s / 9; }
+  for (let j = 0; j < NX; j++) for (let i = 0; i < NX; i++){
+    const x = -HALF + i * CELL, z = -HALF + j * CELL, h = rawH(x, z), d = Math.abs(z - CFG.trackZ);
+    grid[j * NX + i] = d < 150 ? h + (T[i] - h) * (1 - sstep(14, 150, d)) : h;
+  }
+})();
+function hAt(x, z){
+  let fx = (x + HALF) / CELL, fz = (z + HALF) / CELL;
+  fx = Math.min(NX - 1.001, Math.max(0, fx)); fz = Math.min(NX - 1.001, Math.max(0, fz));
+  const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, o = j * NX + i;
+  return grid[o] * (1 - u) * (1 - v) + grid[o + 1] * u * (1 - v) + grid[o + NX] * (1 - u) * v + grid[o + NX + 1] * u * v;
+}
+function gradAt(x, z){ const e = 1.5; return [(hAt(x + e, z) - hAt(x - e, z)) / (2 * e), (hAt(x, z + e) - hAt(x, z - e)) / (2 * e)]; }
+const trackY = x => hAt(x, CFG.trackZ);
+
+/* ================= TREIN (schema) ================= */
+const TR = CFG.train, TRAIN_LEN = TR.cars * TR.carLen + (TR.cars - 1) * TR.gap, TRAIN_DUR = (2 * TR.startX + TRAIN_LEN) / TR.speed;
+// Trein k vertrekt op tijd k * period. Even nummers rijden naar rechts, oneven naar links.
+function trains(gt){
+  const out = [], k1 = Math.floor(gt / TR.period), k0 = Math.max(0, Math.floor((gt - TRAIN_DUR) / TR.period));
+  for (let k = k0; k <= k1; k++){
+    const age = gt - k * TR.period; if (age < 0 || age > TRAIN_DUR) continue;
+    const dir = k % 2 ? -1 : 1, front = dir * (-TR.startX + age * TR.speed);
+    out.push({ k, dir, front });
+  }
+  return out;
+}
+const carX = (t, i) => t.front - t.dir * (i * (TR.carLen + TR.gap) + TR.carLen / 2);
+
+/* ================= THREE ================= */
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const SKY = 0x9ec8ee;
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 500, 2600);
+const cam = new THREE.PerspectiveCamera(65, 1, .3, 5000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6a7a5a, 1.1));
+const sun = new THREE.DirectionalLight(0xfff2d8, 2.2); sun.position.set(-600, 900, 400); scene.add(sun);
+function resize(){ renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+// terrein
+{
+  const g = new THREE.PlaneGeometry(CFG.size, CFG.size, CFG.cells, CFG.cells); g.rotateX(-Math.PI / 2);
+  const pos = g.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
+  const grass = new THREE.Color('#5a8a3c'), dark = new THREE.Color('#3f6a30'), rock = new THREE.Color('#847a6d'), rock2 = new THREE.Color('#6a6258'), snow = new THREE.Color('#f1f5f8'), gravel = new THREE.Color('#8a857c');
+  for (let n = 0; n < pos.count; n++){
+    const i = n % NX, j = (n / NX) | 0, x = -HALF + i * CELL, z = -HALF + j * CELL, h = grid[n];
+    pos.setY(n, h);
+    const gr = gradAt(x, z), s = Math.hypot(gr[0], gr[1]), jit = hash(i * 7, j * 13) * .12;
+    c.copy(grass).lerp(dark, sstep(.2, .6, noise(x * .02, z * .02)));
+    c.lerp(rock, sstep(80, 260, h)).lerp(rock2, sstep(.55, 1.1, s));
+    c.lerp(snow, Math.max(sstep(.66 * CFG.peak, .8 * CFG.peak, h + (noise(x * .03, z * .03) - .5) * 60) * (1 - sstep(1, 1.6, s)), 0));
+    if (Math.abs(z - CFG.trackZ) < 12) c.lerp(gravel, 1 - sstep(6, 12, Math.abs(z - CFG.trackZ)));
+    c.offsetHSL(0, 0, jit - .06);
+    col[n * 3] = c.r; col[n * 3 + 1] = c.g; col[n * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })));
+}
+// bomen en rotsen
+{
+  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.4, .6, 3, 5), new THREE.MeshLambertMaterial({ color: 0x5a3d26 }), 2400);
+  const crown = new THREE.InstancedMesh(new THREE.ConeGeometry(3.2, 9, 6), new THREE.MeshLambertMaterial({ color: 0x2f6b34 }), 2400);
+  const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0x777067, flatShading: true }), 1400);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), e = new THREE.Euler();
+  let nt = 0, nr = 0, seed = 1; const rnd = () => hash(seed++, 77);
+  for (let tries = 0; tries < 30000 && (nt < 2400 || nr < 1400); tries++){
+    const x = (rnd() - .5) * (CFG.size - 40), z = (rnd() - .5) * (CFG.size - 40), h = hAt(x, z);
+    if (Math.abs(z - CFG.trackZ) < 40) continue;
+    const gr = gradAt(x, z), s = Math.hypot(gr[0], gr[1]);
+    if (nt < 2400 && h < 260 && s < .75 && noise(x * .01 + 40, z * .01) > .42){
+      const k = .8 + rnd() * .9;
+      m.compose(p.set(x, h + 1.5 * k, z), q.identity(), sc.set(k, k, k)); trunk.setMatrixAt(nt, m);
+      m.compose(p.set(x, h + 3 * k + 3.5 * k, z), q.identity(), sc.set(k, k, k)); crown.setMatrixAt(nt, m); nt++;
+    } else if (nr < 1400 && h > 30 && rnd() < .5){
+      const k = 1 + rnd() * 3.5; e.set(rnd() * 3, rnd() * 3, rnd() * 3);
+      m.compose(p.set(x, h + k * .3, z), q.setFromEuler(e), sc.set(k, k * .7, k)); rocks.setMatrixAt(nr++, m);
+    }
+  }
+  trunk.count = crown.count = nt; rocks.count = nr; scene.add(trunk, crown, rocks);
+}
+// spoor
+{
+  const sl = new THREE.InstancedMesh(new THREE.BoxGeometry(5, .25, .7), new THREE.MeshLambertMaterial({ color: 0x4a3a2c }), 1300);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  let n = 0;
+  for (let x = -HALF + 4; x < HALF - 4 && n < 1300; x += 2){
+    const dy = trackY(x + 1) - trackY(x - 1); q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(dy, 2));
+    m.compose(pos.set(x, trackY(x) + .12, CFG.trackZ), q, one); sl.setMatrixAt(n++, m);
+  }
+  sl.count = n; scene.add(sl);
+  const rg = new THREE.BufferGeometry(), v = [], idx = [];
+  for (const dz of [-1.1, 1.1]) for (let i = 0; i < NX; i++){ const x = -HALF + i * CELL, y = trackY(x) + .3; v.push(x, y, CFG.trackZ + dz - .08, x, y, CFG.trackZ + dz + .08); }
+  for (let r = 0; r < 2; r++) for (let i = 0; i < NX - 1; i++){ const a = (r * NX + i) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  rg.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); rg.setIndex(idx);
+  scene.add(new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0xb9bec2, side: THREE.DoubleSide })));
+}
+// top: vlag
+{
+  const y = hAt(0, 0), pole = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, 14, 6), new THREE.MeshLambertMaterial({ color: 0xdddddd }));
+  pole.position.set(0, y + 7, 0); scene.add(pole);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(6, 3.5), new THREE.MeshBasicMaterial({ color: 0xcf4519, side: THREE.DoubleSide }));
+  flag.position.set(3.1, y + 12, 0); scene.add(flag);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 3, 400, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: .18, side: THREE.DoubleSide, depthWrite: false }));
+  beam.position.set(0, y + 200, 0); scene.add(beam);
+}
+// treinen (maximaal 3 tegelijk)
+const trainMeshes = [];
+for (let t = 0; t < 3; t++){
+  const grp = new THREE.Group(); grp.visible = false;
+  for (let i = 0; i < TR.cars; i++){
+    const car = new THREE.Group(), head = i === 0;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(TR.carLen, 5.6, 4), new THREE.MeshLambertMaterial({ color: head ? 0xcf4519 : 0xe4e7ea }));
+    body.position.y = 3.4; car.add(body);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(TR.carLen + .1, 1, 4.05), new THREE.MeshLambertMaterial({ color: 0x1f4e96 })); stripe.position.y = 2.4; car.add(stripe);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(TR.carLen - 3, 1.3, 4.1), new THREE.MeshBasicMaterial({ color: 0x1b2a3a })); win.position.y = 4.3; car.add(win);
+    if (head){ const lamp = new THREE.Mesh(new THREE.BoxGeometry(.4, 1, 2.4), new THREE.MeshBasicMaterial({ color: 0xfff6c0 })); lamp.position.set(TR.carLen / 2, 2.8, 0); car.add(lamp); car.userData.lamp = lamp; }
+    car.userData.head = head; grp.add(car);
+  }
+  scene.add(grp); trainMeshes.push(grp);
+}
+function placeTrains(gt){
+  const act = trains(gt);
+  trainMeshes.forEach((grp, gi) => {
+    const t = act[gi]; grp.visible = !!t; if (!t) return;
+    grp.children.forEach((car, i) => {
+      const x = carX(t, i), dy = trackY(x + 6) - trackY(x - 6);
+      car.position.set(x, trackY(x) + .4, CFG.trackZ);
+      car.rotation.set(0, t.dir > 0 ? 0 : Math.PI, 0);
+      car.rotation.z = Math.atan2(dy, 12) * t.dir;
+    });
+  });
+}
+
+// spelers
+function label(text, color){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  x.font = '700 34px system-ui,sans-serif'; x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,.7)'; x.strokeText(text, 128, 44); x.fillStyle = '#fff'; x.fillText(text, 128, 44);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(4.2, 1.05, 1); s.renderOrder = 10; return s;
+}
+function makeAvatar(color, name){
+  const g = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ color }), skin = new THREE.MeshLambertMaterial({ color: 0xf0c9a0 }), dk = new THREE.MeshLambertMaterial({ color: 0x2b3340 });
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(.9, .9, .5), mat); torso.position.y = 1.15; g.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.32, 10, 8), skin); head.position.y = 1.85; g.add(head);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.34, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat); cap.position.y = 1.9; g.add(cap);
+  const legs = [], arms = [];
+  for (const s of [-1, 1]){
+    const l = new THREE.Mesh(new THREE.BoxGeometry(.32, .75, .34), dk); l.geometry.translate(0, -.375, 0); l.position.set(s * .24, .75, 0); g.add(l); legs.push(l);
+    const a = new THREE.Mesh(new THREE.BoxGeometry(.24, .7, .26), mat); a.geometry.translate(0, -.3, 0); a.position.set(s * .6, 1.5, 0); g.add(a); arms.push(a);
+  }
+  g.userData = { legs, arms }; const lb = label(name); lb.position.y = 2.7; g.add(lb); return g;
+}
+function animate(av, speed, air, t){
+  const sw = air ? .8 : Math.sin(t * 11) * Math.min(1, speed / 8) * .9;
+  av.userData.legs[0].rotation.x = sw; av.userData.legs[1].rotation.x = -sw;
+  av.userData.arms[0].rotation.x = air ? -2.4 : -sw; av.userData.arms[1].rotation.x = air ? -2.4 : sw;
+}
+
+/* ================= STATE ================= */
+const $ = id => document.getElementById(id);
+const S = {
+  mode: 'menu',            // menu | lobby | race
+  solo: true, host: false, id: 'h', name: 'Speler', color: 0, code: '',
+  players: new Map(),      // id -> {id,name,color,x,y,z,yaw,vx,vz,air,av,tx,ty,tz,fin}
+  seed: 1, t0: 0, gtOff: 0, started: false, finished: false, ranks: [],
+};
+const me = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: .35, ground: true, sliding: false, cp: [0, 0, 0], cpAlt: 0, maxAlt: 0, stun: 0, anim: 0, speed: 0 };
+const gtNow = () => (performance.now() - S.t0) / 1000 + S.gtOff;
+const pName = () => ($('nameIn').value.trim() || 'Speler').slice(0, 14);
+$('nameIn').value = localStorage.getItem('topklim-name') || '';
+
+function spawnFor(index, count, seed){
+  // iedereen start ten noorden van het spoor, verspreid over een boog van 125 graden
+  const rr = k => hash(seed * 31 + k, 5), a0 = 208 * Math.PI / 180, a1 = 332 * Math.PI / 180;
+  const a = a0 + (a1 - a0) * (count < 2 ? rr(1) : (index + .5) / count) + (rr(index + 9) - .5) * (a1 - a0) / count * .6, r = 1040 + rr(index + 50) * 90;
+  return [Math.cos(a) * r, 0, Math.sin(a) * r];
+}
+function placeMe(index, count){
+  const s = spawnFor(index, count, S.seed); me.x = s[0]; me.z = s[2]; me.y = hAt(s[0], s[2]); me.yaw = Math.atan2(-s[0], -s[2]) + Math.PI; me.pitch = .3;
+  me.vx = me.vy = me.vz = 0; me.cp = [me.x, me.y, me.z]; me.cpAlt = 0; me.maxAlt = 0; me.stun = 0;
+}
+
+/* ================= INPUT ================= */
+const keys = {}; let jumpQ = false;
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys[e.code] = true; if (e.code === 'Space'){ jumpQ = true; e.preventDefault(); } if (e.code === 'KeyR' && S.mode === 'race') respawn('Checkpoint'); });
+addEventListener('keyup', e => { keys[e.code] = false; });
+const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+if (isTouch) document.body.classList.add('touch');
+canvas.addEventListener('click', () => { if (!isTouch && S.mode === 'race' && document.pointerLockElement !== canvas) canvas.requestPointerLock?.(); });
+addEventListener('mousemove', e => { if (document.pointerLockElement === canvas){ me.yaw -= e.movementX * .0024; me.pitch = Math.max(-.5, Math.min(1.2, me.pitch + e.movementY * .0024)); } });
+let joy = null, look = null; const joyV = { x: 0, y: 0 };
+if (isTouch){
+  const t = $('touch'), jb = $('joy');
+  t.addEventListener('touchstart', e => { for (const c of e.changedTouches){
+    const tgt = c.target;
+    if (tgt.id === 'jump'){ jumpQ = true; continue; }
+    if (c.clientX < innerWidth * .45 && !joy){ joy = { id: c.identifier, ox: c.clientX, oy: c.clientY }; }
+    else if (!look) look = { id: c.identifier, x: c.clientX, y: c.clientY };
+  } e.preventDefault(); }, { passive: false });
+  t.addEventListener('touchmove', e => { for (const c of e.changedTouches){
+    if (joy && c.identifier === joy.id){ const dx = c.clientX - joy.ox, dy = c.clientY - joy.oy, d = Math.hypot(dx, dy), m = Math.min(1, d / 55); joyV.x = d ? dx / d * m : 0; joyV.y = d ? dy / d * m : 0; jb.firstElementChild.style.transform = `translate(${joyV.x * 40}px,${joyV.y * 40}px)`; }
+    else if (look && c.identifier === look.id){ me.yaw -= (c.clientX - look.x) * .006; me.pitch = Math.max(-.5, Math.min(1.2, me.pitch + (c.clientY - look.y) * .005)); look.x = c.clientX; look.y = c.clientY; }
+  } e.preventDefault(); }, { passive: false });
+  const end = e => { for (const c of e.changedTouches){ if (joy && c.identifier === joy.id){ joy = null; joyV.x = joyV.y = 0; jb.firstElementChild.style.transform = ''; } if (look && c.identifier === look.id) look = null; } };
+  t.addEventListener('touchend', end); t.addEventListener('touchcancel', end);
+}
+
+/* ================= GELUID ================= */
+let actx = null, rumble = null;
+function audioInit(){
+  if (actx) return; try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const len = actx.sampleRate * 2, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0); let b = 0;
+    for (let i = 0; i < len; i++){ b = (b + (Math.random() * 2 - 1) * .08) * .98; d[i] = b * 3; }
+    const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 400; const g = actx.createGain(); g.gain.value = 0;
+    src.connect(f); f.connect(g); g.connect(actx.destination); src.start(); rumble = g;
+  } catch(e){}
+}
+function beep(f, dur, vol = .15){ if (!actx) return; const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = 'square'; g.gain.value = vol; g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + dur); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur); }
+addEventListener('pointerdown', audioInit, { once: true }); addEventListener('keydown', audioInit, { once: true });
+
+/* ================= NETWERK ================= */
+let PJ = null, peer = null; const conns = new Map(); let hostConn = null;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function loadPJ(){
+  if (window.peerjs?.Peer){ PJ = window.peerjs; return; }
+  for (const src of CFG.net.lib){
+    try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); if (window.peerjs?.Peer){ PJ = window.peerjs; return; } } catch(e){}
+  }
+  throw 'Verbinding met de server is niet gelukt. Controleer je internet.';
+}
+const door = code => CFG.net.prefix + '-' + code;
+const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
+function openPeer(id){
+  return new Promise((res, rej) => {
+    const p = new PJ.Peer(id, { ...CFG.net.server, debug: 0 }); const tm = setTimeout(() => { try { p.destroy(); } catch(e){} rej('timeout'); }, CFG.net.openMs);
+    p.on('open', () => { clearTimeout(tm); res(p); });
+    p.on('error', e => { if (e?.type === 'peer-unavailable') return; clearTimeout(tm); try { p.destroy(); } catch(_){} rej(e?.type || 'network'); });
+  });
+}
+const send = (c, o) => { try { c.send(JSON.stringify(o)); } catch(e){} };
+const bcast = (o, except) => { const s = JSON.stringify(o); for (const [id, c] of conns) if (id !== except) try { c.send(s); } catch(e){} };
+const parse = raw => { try { return typeof raw === 'string' ? JSON.parse(raw) : null; } catch(e){ return null; } };
+
+function addPlayer(id, name, color){
+  if (!S.players.has(id)) S.players.set(id, { id, name, color, x: 0, y: 0, z: 0, yaw: 0, sp: 0, air: false, av: null, fin: null, tx: null });
+  return S.players.get(id);
+}
+const lobbyList = () => [...S.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color }));
+function renderLobby(){
+  $('plist').innerHTML = [...S.players.values()].map(p => `<div class="pl"><i style="background:${COLORS[p.color % 8]}"></i><b>${p.name.replace(/</g, '&lt;')}</b><em>${p.id === 'h' ? 'host' : ''}${p.id === S.id ? ' jij' : ''}</em></div>`).join('');
+  $('bStart').style.display = S.host ? '' : 'none';
+  $('lobbyNote').textContent = S.host ? (S.players.size < 2 ? 'Wacht op spelers, of start alleen.' : S.players.size + ' spelers klaar.') : 'Wacht tot de host start.';
+}
+async function hostRoom(){
+  await loadPJ(); S.solo = false; S.host = true; S.id = 'h';
+  let code = '', tries = 0;
+  for (;;){ code = newCode(); try { peer = await openPeer(door(code)); break; } catch(e){ if (e !== 'unavailable-id' || ++tries > 6) throw e === 'timeout' ? 'De server reageert niet.' : 'Kamer maken is niet gelukt.'; } }
+  S.code = code; S.players.clear(); S.color = 0; addPlayer('h', S.name, 0);
+  peer.on('connection', c => {
+    c.on('open', () => {
+      if (S.mode !== 'lobby' || S.players.size >= CFG.max){ send(c, { t: 'full' }); setTimeout(() => c.close(), 300); return; }
+      c.on('data', raw => hostGot(c, parse(raw)));
+    });
+    c.on('close', () => dropPlayer(c.metadata?.pid || c._pid)); c.on('error', () => {});
+  });
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
+  showLobby();
+}
+function dropPlayer(id){
+  if (!id || !S.players.has(id)) return;
+  const p = S.players.get(id); if (p.av){ scene.remove(p.av); } S.players.delete(id); conns.delete(id);
+  if (S.host){ bcast({ t: 'left', id }); if (S.mode === 'lobby') { bcast({ t: 'lobby', list: lobbyList() }); } }
+  renderLobby(); renderRank();
+}
+function hostGot(c, m){
+  if (!m) return;
+  if (m.t === 'hello'){
+    let n = 1; while ([...S.players.keys()].includes('p' + n)) n++; const id = 'p' + n; c._pid = id; conns.set(id, c);
+    addPlayer(id, String(m.name || 'Speler').slice(0, 14), n % 8);
+    send(c, { t: 'welcome', id, list: lobbyList() }); bcast({ t: 'lobby', list: lobbyList() }); renderLobby();
+  } else if (m.t === 's' && c._pid){
+    const p = S.players.get(c._pid); if (p) Object.assign(p, { tx: m.p });
+  } else if (m.t === 'fin' && c._pid) recordFinish(c._pid, m.time);
+}
+async function joinRoom(code){
+  await loadPJ(); S.solo = false; S.host = false;
+  peer = await openPeer(null).catch(e => { throw e === 'timeout' ? 'De server reageert niet.' : 'Geen verbinding.'; });
+  await new Promise((ok, no) => {
+    const c = peer.connect(door(code), { reliable: true }); hostConn = c;
+    const tm = setTimeout(() => no('Kamer niet gevonden.'), CFG.net.knockMs);
+    peer.on('error', e => { if (e?.type === 'peer-unavailable'){ clearTimeout(tm); no('Kamer niet gevonden.'); } });
+    c.on('open', () => { clearTimeout(tm); send(c, { t: 'hello', name: S.name }); ok(); });
+    c.on('data', raw => clientGot(parse(raw)));
+    c.on('close', () => { if (S.mode !== 'menu'){ toMenu('De host heeft de kamer verlaten.'); } });
+    c.on('error', () => {});
+  });
+  S.code = code;
+}
+function clientGot(m){
+  if (!m) return;
+  if (m.t === 'full'){ toMenu('De kamer is vol of de race is al gestart.'); }
+  else if (m.t === 'welcome'){ S.id = m.id; S.players.clear(); for (const p of m.list) addPlayer(p.id, p.name, p.color); showLobby(); }
+  else if (m.t === 'lobby'){ const old = S.players; S.players = new Map(); for (const p of m.list) S.players.set(p.id, old.get(p.id) || addPlayer(p.id, p.name, p.color)); renderLobby(); }
+  else if (m.t === 'left'){ dropPlayer(m.id); }
+  else if (m.t === 'start'){ beginRace(m.seed, m.order, -m.in); }
+  else if (m.t === 'snap'){
+    const err = m.g - gtNow(); if (Math.abs(err) > 1) S.gtOff += err; else S.gtOff += err * .1;
+    for (const id in m.ps){ if (id === S.id) continue; const p = S.players.get(id); if (p) p.tx = m.ps[id]; }
+  } else if (m.t === 'rank'){ S.ranks = m.list; renderRank(); }
+}
+// toestand: [x,y,z,yaw,snelheid,lucht]
+const packMe = () => [+me.x.toFixed(1), +me.y.toFixed(1), +me.z.toFixed(1), +me.yaw.toFixed(2), +me.speed.toFixed(1), me.ground ? 0 : 1];
+let lastSend = 0;
+function netTick(now){
+  if (S.solo || now - lastSend < 66) return; lastSend = now;
+  if (S.host){
+    const ps = {}; S.players.forEach((p, id) => { ps[id] = id === 'h' ? packMe() : p.tx; });
+    bcast({ t: 'snap', g: +gtNow().toFixed(3), ps });
+  } else if (hostConn) send(hostConn, { t: 's', p: packMe() });
+}
+function recordFinish(id, time){
+  const p = S.players.get(id); if (!p || p.fin != null) return; p.fin = time;
+  S.ranks.push({ id, name: p.name, color: p.color, time }); S.ranks.sort((a, b) => a.time - b.time);
+  if (S.host) bcast({ t: 'rank', list: S.ranks }); renderRank();
+}
+
+/* ================= SPELVERLOOP ================= */
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); $('hud').classList.toggle('on', id === null); }
+function showLobby(){ S.mode = 'lobby'; $('roomCode').textContent = S.code; renderLobby(); show('lobby'); }
+function toMenu(err){
+  S.mode = 'menu'; document.exitPointerLock?.();
+  for (const c of conns.values()) try { c.close(); } catch(e){} conns.clear(); try { hostConn?.close(); } catch(e){} hostConn = null; try { peer?.destroy(); } catch(e){} peer = null;
+  S.players.forEach(p => p.av && scene.remove(p.av)); S.players.clear(); S.ranks = []; S.started = false; S.finished = false;
+  $('menuErr').textContent = err || ''; show('menu');
+}
+function beginRace(seed, order, startIn){
+  S.seed = seed; S.ranks = []; S.finished = false; S.started = false;
+  const ids = order || [S.id]; placeMe(Math.max(0, ids.indexOf(S.id)), ids.length);
+  S.t0 = performance.now() + (startIn ?? 3) * 1000; S.gtOff = 0; S.mode = 'race';
+  S.players.forEach(p => { p.fin = null; p.tx = null; if (!p.av) p.av = makeAvatar(COLORS[p.color % 8], p.name); if (p.id !== S.id) scene.add(p.av); });
+  // beginposities van de anderen, zodat ze niet vanuit de lucht komen
+  ids.forEach((id, i) => { const p = S.players.get(id); if (p && id !== S.id){ const s = spawnFor(i, ids.length, seed); p.x = s[0]; p.z = s[2]; p.y = hAt(s[0], s[2]); p.tx = [p.x, p.y, p.z, 0, 0, 0]; } });
+  show(null); renderRank(); $('hint').style.display = '';
+  if (!isTouch) canvas.requestPointerLock?.();
+}
+function startHost(){
+  const order = [...S.players.keys()], seed = 1 + Math.floor(Math.random() * 9999);
+  bcast({ t: 'start', seed, order, in: 3.2 }); beginRace(seed, order, 3.2);
+}
+function respawn(reason){
+  me.x = me.cp[0]; me.y = me.cp[1]; me.z = me.cp[2]; me.vx = me.vy = me.vz = 0; me.stun = 0;
+  flash(reason, 1200);
+}
+let msgT = 0; function flash(t, ms = 1500){ $('msg').textContent = t; clearTimeout(msgT); msgT = setTimeout(() => $('msg').textContent = '', ms); }
+function trainHit(x, y, z, dt, gt){
+  if (Math.abs(z - CFG.trackZ) > 3.2) return false;
+  const ty = trackY(x), slack = TR.speed * dt + .5;
+  if (y > ty + 7 || y < ty - 1.5) return false;
+  for (const t of trains(gt)) for (let i = 0; i < TR.cars; i++) if (Math.abs(x - carX(t, i)) < TR.carLen / 2 + slack) return true;
+  return false;
+}
+function stepMe(dt, gt){
+  const racing = S.started && !S.finished;
+  let ix = 0, iz = 0;
+  if (racing && me.stun <= 0){
+    ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joyV.x;
+    iz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joyV.y;
+    const l = Math.hypot(ix, iz); if (l > 1){ ix /= l; iz /= l; }
+  }
+  const sin = Math.sin(me.yaw), cos = Math.cos(me.yaw);
+  let dx = ix * cos + iz * sin, dz = -ix * sin + iz * cos;
+  const gy = hAt(me.x, me.z), gr = gradAt(me.x, me.z), slope = Math.hypot(gr[0], gr[1]);
+  me.ground = me.y <= gy + .08 && me.vy <= 0;
+  me.sliding = me.ground && slope > CFG.slide;
+  let sp = (keys.ShiftLeft || keys.ShiftRight ? CFG.sprint : CFG.walk);
+  if (me.ground && slope > .05){ const up = Math.max(0, -(dx * gr[0] + dz * gr[1]) / (Math.hypot(dx, dz) || 1)); sp *= 1 - Math.min(.5, up * slope * .45); }
+  if (me.sliding){
+    const gl = slope || 1; me.vx += -gr[0] / gl * 26 * dt; me.vz += -gr[1] / gl * 26 * dt;
+    const hv = Math.hypot(me.vx, me.vz); if (hv > 30){ me.vx *= 30 / hv; me.vz *= 30 / hv; }
+  } else {
+    const k = me.ground ? Math.min(1, dt * 12) : Math.min(1, dt * 2.5);
+    me.vx += (dx * sp - me.vx) * k; me.vz += (dz * sp - me.vz) * k;
+  }
+  if (jumpQ){ jumpQ = false; if (me.ground && !me.sliding && racing && me.stun <= 0){ me.vy = CFG.jump; me.ground = false; } }
+  me.vy -= CFG.grav * dt; if (me.vy < -80) me.vy = -80;
+  // horizontaal bewegen, met blokkade voor muren
+  const tryMove = (mx, mz) => {
+    const nx = Math.max(-HALF + 2, Math.min(HALF - 2, me.x + mx)), nz = Math.max(-HALF + 2, Math.min(HALF - 2, me.z + mz)), len = Math.hypot(mx, mz);
+    const ng = hAt(nx, nz), air = me.y - gy > .15;
+    const allow = air ? me.y - ng + len * CFG.slide * 1.1 : len * (CFG.slide + .05) + .05;
+    return air ? (ng - me.y < len * CFG.slide * 1.1 ? [nx, nz] : null) : (ng - me.y <= allow ? [nx, nz] : null);
+  };
+  const mx = me.vx * dt, mz = me.vz * dt;
+  let r = tryMove(mx, mz) || tryMove(mx, 0) || tryMove(0, mz);
+  if (r){ me.x = r[0]; me.z = r[1]; } else { me.vx *= .3; me.vz *= .3; }
+  me.y += me.vy * dt;
+  const g2 = hAt(me.x, me.z);
+  if (me.y <= g2){ if (me.vy < -45 && !me.sliding) { /* harde landing */ } me.y = g2; me.vy = Math.max(0, me.vy); me.ground = true; }
+  else if (me.ground && me.y - g2 < .6 && me.vy <= 0){ me.y = g2; }
+  me.speed = Math.hypot(me.vx, me.vz);
+  me.stun = Math.max(0, me.stun - dt);
+  // checkpoint
+  if (me.ground && !me.sliding){ const a = Math.floor(me.y / CFG.cpEvery); if (a > me.cpAlt && Math.abs(me.z - CFG.trackZ) > 20){ me.cpAlt = a; me.cp = [me.x, me.y, me.z]; flash('Checkpoint ' + a * CFG.cpEvery + ' m', 1200); beep(880, .15); } }
+  me.maxAlt = Math.max(me.maxAlt, me.y);
+  if (S.started && trainHit(me.x, me.y, me.z, dt, gt)){ $('hit').style.opacity = .8; setTimeout(() => $('hit').style.opacity = 0, 80); beep(120, .4, .3); respawn('Geraakt door de trein'); }
+  // top
+  if (racing && Math.hypot(me.x, me.z) < CFG.summitR && me.y > CFG.peak * .9) finish(gt);
+}
+function finish(gt){
+  S.finished = true; document.exitPointerLock?.(); beep(660, .3); setTimeout(() => beep(990, .5), 250);
+  if (S.solo){
+    const best = Math.min(+localStorage.getItem('topklim-best') || 1e9, gt); localStorage.setItem('topklim-best', best);
+    $('finTitle').textContent = 'Top bereikt'; $('finTime').textContent = fmt(gt);
+    $('finList').innerHTML = `<div class="pl"><b>Jouw tijd</b><em>${fmt(gt)}</em></div><div class="pl"><b>Beste tijd</b><em>${fmt(best)}</em></div>`;
+    $('bKeep').style.display = 'none'; show('fin');
+  } else {
+    if (S.host) recordFinish('h', gt); else send(hostConn, { t: 'fin', time: gt });
+    setTimeout(showFin, 600);
+  }
+}
+function showFin(){
+  const place = S.ranks.findIndex(r => r.id === S.id) + 1;
+  $('finTitle').textContent = place === 1 ? 'Je wint' : place + 'e plaats'; $('finTime').textContent = fmt(S.ranks.find(r => r.id === S.id)?.time || 0);
+  $('finList').innerHTML = S.ranks.map((r, i) => `<div class="pl"><i style="background:${COLORS[r.color % 8]}"></i><b>${i + 1}. ${r.name.replace(/</g, '&lt;')}</b><em>${fmt(r.time)}</em></div>`).join('');
+  $('bKeep').style.display = ''; show('fin');
+}
+function renderRank(){
+  $('rank').innerHTML = S.solo ? '' : S.ranks.slice(0, 5).map((r, i) => `<div style="border-left:4px solid ${COLORS[r.color % 8]}">${i + 1}. ${r.name.replace(/</g, '&lt;')} ${fmt(r.time)}</div>`).join('');
+  if (S.finished && $('fin').classList.contains('on')) showFin();
+}
+
+/* ================= HUD ================= */
+let progEls = new Map();
+function hud(gt){
+  $('alt').textContent = Math.max(0, Math.round(me.y)) + ' m';
+  $('time').textContent = S.started ? fmt(Math.max(0, S.finished ? (S.ranks.find(r => r.id === S.id)?.time ?? gt) : gt)) : 'Start';
+  // trein
+  const near = Math.abs(me.z - CFG.trackZ) < 260; let best = 1e9, dirTxt = '';
+  if (near && S.started) for (const t of trains(gt)){
+    const tail = t.front - t.dir * TRAIN_LEN, ahead = (me.x - t.front) * t.dir; // >0: voorkant moet nog langs
+    const behind = (me.x - tail) * t.dir; if (behind < 0) continue; // staart is al langs
+    const eta = ahead > 0 ? ahead / TR.speed : 0; if (eta < best){ best = eta; dirTxt = t.dir > 0 ? 'vanaf links' : 'vanaf rechts'; }
+  }
+  const el = $('train');
+  if (near && best < 1e8){ el.textContent = best < .2 ? 'TREIN!' : 'TREIN ' + best.toFixed(1) + ' s ' + dirTxt; el.className = best < 4 ? 'hot' : ''; el.style.display = ''; if (best < 4 && Math.floor(gt * 4) % 2 === 0) beep(1200, .05, .05); }
+  else { const nxt = TR.period - (gt % TR.period); el.textContent = near ? 'Trein vrij' : 'Spoor ' + Math.round(Math.abs(me.z - CFG.trackZ)) + ' m'; el.className = ''; el.style.display = near ? '' : 'none'; }
+  // voortgangsbalk
+  const pr = $('prog'), put = (id, y, color, isMe) => {
+    let i = progEls.get(id); if (!i){ i = document.createElement('i'); pr.appendChild(i); progEls.set(id, i); }
+    i.style.background = color; i.className = isMe ? 'me' : ''; i.style.bottom = Math.min(100, Math.max(0, y / CFG.peak * 100)) + '%';
+  };
+  put('me', me.y, COLORS[S.color % 8], true);
+  S.players.forEach(p => { if (p.id !== S.id) put(p.id, p.y, COLORS[p.color % 8]); });
+  for (const [id, el2] of progEls) if (id !== 'me' && !S.players.has(id)){ el2.remove(); progEls.delete(id); }
+  // geluid
+  if (rumble){ let d = 1e9; for (const t of trains(gt)) d = Math.min(d, Math.abs(me.x - (t.front - t.dir * TRAIN_LEN / 2)) - TRAIN_LEN / 2); const dz = Math.abs(me.z - CFG.trackZ), dist = Math.hypot(Math.max(0, d), dz); rumble.gain.value = Math.min(.5, 60 / (dist + 60) * (d < 1e8 ? 1 : 0) * .6) * (S.mode === 'race' ? 1 : 0); }
+}
+
+/* ================= RENDER ================= */
+const cp = new THREE.Vector3(), cl = new THREE.Vector3(); let meAv = null, last = performance.now(), camPos = null, acc = 0, hudT = 0;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (S.mode === 'race'){
+    const gt = gtNow(); S.started = gt >= 0;
+    if (!S.started){ me.vx = me.vz = 0; const n = Math.ceil(-gt); if (n !== cdShown){ cdShown = n; $('msg').textContent = n; beep(440, .12, .1); } }
+    else if (cdShown){ cdShown = 0; flash('Klim!', 900); beep(880, .25, .12); }
+    acc += dt; while (acc > 1 / 120){ stepMe(1 / 120, gt); acc -= 1 / 120; }
+    placeTrains(Math.max(0, gt));
+    // anderen
+    S.players.forEach(p => {
+      if (p.id === S.id || !p.av) return;
+      if (p.tx){ const k = Math.min(1, dt * 10); p.x += (p.tx[0] - p.x) * k; p.y += (p.tx[1] - p.y) * k; p.z += (p.tx[2] - p.z) * k; let dy = p.tx[3] - p.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); p.yaw += dy * k; p.sp = p.tx[4]; p.air = !!p.tx[5]; }
+      p.av.position.set(p.x, p.y, p.z); p.av.rotation.y = p.yaw; animate(p.av, p.sp, p.air, now / 1000);
+    });
+    if (!meAv){ meAv = makeAvatar(COLORS[S.color % 8], ''); meAv.children[meAv.children.length - 1].visible = false; scene.add(meAv); }
+    meAv.position.set(me.x, me.y, me.z);
+    if (me.speed > .5) { const ty = Math.atan2(me.vx, me.vz); let d = ty - (meAv.rotation.y); d = Math.atan2(Math.sin(d), Math.cos(d)); meAv.rotation.y += d * Math.min(1, dt * 12); }
+    animate(meAv, me.speed, !me.ground, now / 1000);
+    // camera (derde persoon)
+    const dist = 8.5, ch = Math.cos(me.pitch), tx = me.x, ty = me.y + 1.7, tz = me.z;
+    const want = cp.set(tx + Math.sin(me.yaw) * dist * ch, ty + Math.sin(me.pitch) * dist, tz + Math.cos(me.yaw) * dist * ch);
+    want.y = Math.max(want.y, hAt(want.x, want.z) + 1.2);
+    if (!camPos) camPos = want.clone(); camPos.lerp(want, Math.min(1, dt * 14)); cam.position.copy(camPos); cam.lookAt(cl.set(tx, ty, tz));
+    hudT += dt; if (hudT > .08){ hudT = 0; hud(gt); }
+    netTick(now);
+    meAv.visible = true;
+  } else {
+    // menu: langzaam rond de berg
+    const a = now / 22000; cam.position.set(Math.cos(a) * 1500, 420, Math.sin(a) * 1500); cam.lookAt(0, 250, 0);
+    if (meAv) meAv.visible = false; placeTrains(now / 1000);
+  }
+  renderer.render(scene, cam);
+}
+let cdShown = 0;
+requestAnimationFrame(frame);
+
+/* ================= KNOPPEN ================= */
+async function busy(btn, fn){ btn.disabled = true; $('menuErr').textContent = ''; try { await fn(); } catch(e){ $('menuErr').textContent = typeof e === 'string' ? e : 'Er ging iets mis.'; try { peer?.destroy(); } catch(_){} peer = null; } finally { btn.disabled = false; } }
+function readName(){ S.name = pName(); localStorage.setItem('topklim-name', $('nameIn').value.trim()); }
+$('bSolo').onclick = () => { readName(); S.solo = true; S.host = false; S.id = 'h'; S.color = 0; S.players.clear(); addPlayer('h', S.name, 0); beginRace(1 + Math.floor(Math.random() * 9999), ['h'], 3); };
+$('bHost').onclick = () => busy($('bHost'), async () => { readName(); await hostRoom(); });
+$('bJoin').onclick = () => busy($('bJoin'), async () => {
+  readName(); const code = $('codeIn').value.trim().toUpperCase(); if (code.length !== 4) throw 'Vul de code van 4 letters in.';
+  await joinRoom(code);
+});
+$('bStart').onclick = startHost;
+$('bLeave').onclick = () => toMenu();
+$('bKeep').onclick = () => show(null);
+$('bMenu').onclick = () => toMenu();
+addEventListener('keydown', e => { if (e.key === 'Enter' && S.mode === 'menu' && e.target.id === 'codeIn') $('bJoin').click(); });
+// kleur van mezelf volgt uit de lobby
+setInterval(() => { const p = S.players.get(S.id); if (p) S.color = p.color; }, 300);
+window.__topklim = { me, S, hAt, trains, trackY, CFG, gtNow, TRAIN_DUR };
+</script>
+</body>
+</html>
