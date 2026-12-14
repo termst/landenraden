@@ -45,6 +45,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #play{position:absolute;right:calc(env(safe-area-inset-right) + 22px);bottom:22px;width:206px;height:84px;border:4px solid var(--ink);border-radius:10px;background:var(--sun);color:var(--ink);font-family:var(--disp);font-size:40px;box-shadow:0 6px 0 var(--ink),inset 0 -8px 0 var(--sun-d)}
 #play:active,#modeBtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink),inset 0 -8px 0 var(--sun-d)}
 
+#gads{position:absolute;left:calc(env(safe-area-inset-left) + 22px);bottom:18px}
+#gads .gr{display:flex;gap:10px}
+.gb{width:56px;height:56px;border:4px solid var(--ink);border-radius:10px;background:#0e2036;display:grid;place-items:center;box-shadow:0 4px 0 var(--ink)}
+.gb svg{width:32px;height:32px}
+.gb.on{background:#2e7bc4;outline:3px solid var(--sun);outline-offset:2px}
+.gb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#gadInfo{font-size:17px;margin-top:10px;color:#dfe8f2;-webkit-text-stroke:3px var(--ink)}
+#gad{position:absolute;right:calc(env(safe-area-inset-right) + 158px);bottom:26px;width:68px;height:68px;border-radius:50%;background:rgba(46,150,90,.8);border:4px solid var(--ink);display:grid;place-items:center}
+#gad svg{width:34px;height:34px}
+#gad b{position:absolute;right:-8px;top:-8px;min-width:26px;height:26px;padding:0 4px;border-radius:13px;background:var(--sun);color:var(--ink);border:3px solid var(--ink);font-weight:400;font-size:16px;display:grid;place-items:center}
+#gad.off{background:rgba(60,60,60,.6);opacity:.6}
 /* hud */
 #hud .top{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
 .pill{background:rgba(14,32,54,.7);border:3px solid var(--ink);border-radius:8px;padding:2px 14px;font-size:24px;font-weight:400;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
@@ -111,6 +122,7 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
     <div class="st out"><span>Damage</span><b>1300</b></div>
     <div class="st out"><span>Range</span><b>Long</b></div>
   </div>
+  <div id="gads"><div class="gr"><button class="gb" data-g="smoke" aria-label="Smoke Bomb"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17.5 18z" fill="#dfe8f2" stroke="#1a1410" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button class="gb" data-g="tea" aria-label="Tea Break"><svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16" fill="#fff8ea" stroke="#1a1410" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 3.5v3M7.5 4.5v2" stroke="#fff8ea" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="gb" data-g="boots" aria-label="Quick Boots"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="#1a1410" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="#ffc928" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="gadInfo" class="out"></div></div>
   <button id="modeBtn" aria-label="Game mode"><b class="out">Solo Showdown</b></button>
   <button id="play">Play</button>
 </div>
@@ -123,6 +135,7 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
   <div id="tags" class="layer" style="pointer-events:none"></div>
   <div id="joyL" class="hide"><i></i></div>
   <div id="sup" aria-label="Super"><div class="fill"></div><svg viewBox="0 0 24 24"><path d="M12 2l2.8 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6 3.4 1.5-6.8L2.3 9l6.9-.7z" fill="#fff8ea" stroke="#1a1410" stroke-width="1.6"/></svg></div>
+  <div id="gad" aria-label="Gadget"></div>
   <div id="atk" aria-label="Attack"><svg viewBox="0 0 24 24" fill="none" stroke="#fff8ea" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></div>
   <div id="joyR" class="hide"><i></i></div>
   <div id="joyS" class="hide"><i></i></div>
@@ -180,6 +193,7 @@ function tone(f0, f1, dur, vol, type = 'sine'){
 const sfx = {
   shot(near){ const v = near ? 1 : 0.25; noise(0.22, 1800, 0.8, 0.5 * v); tone(180, 50, 0.18, 0.35 * v); },
   sup(){ noise(0.35, 1200, 0.6, 0.6); tone(260, 40, 0.35, 0.45, 'triangle'); },
+  gadget(f){ tone(f, f * 2, 0.18, 0.25, 'triangle'); },
   hit(){ noise(0.012 * 4, 4200, 3, 0.35); tone(220, 70, 0.1, 0.3); },
   cell(){ tone(520, 1040, 0.12, 0.2, 'square'); },
   crate(){ noise(0.25, 600, 1, 0.5); },
@@ -527,11 +541,11 @@ const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 28), new THREE.Me
 ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; scene.add(ring);
 
 // ---------- entities ----------
-const BASE = {hp: 3000, dmg: 1300, sdmg: 2000, range: 25, srange: 33, speed: 5.4, reload: 1.75, bspeed: 75};
+const BASE = {hp: 3000, dmg: 1300, sdmg: 3200, range: 25, srange: 33, speed: 5.4, reload: 1.75, bspeed: 75};
 const NAMES = ['Kees_77', 'nora.b', 'dustwolf', 'Tjitske', 'M0rtimer', 'Huub', 'saskia', 'lonepine', 'Grietje'];
 const COATS = [[0x7a3b5a, 0xe0b23a], [0x2f4f7a, 0xd8d0c0], [0x6b2c25, 0x2b2b2b], [0x3d6e6a, 0xe36a2e], [0x8a6a2a, 0x24435e],
   [0x4b3f6b, 0x9ad15a], [0x7a7a7a, 0xb3362c], [0x2e2e2e, 0xffc928], [0x995a2e, 0x3a6ec9]];
-let fighters = [], bullets = [], cells = [], fx = [], dmgTexts = [], player = null;
+let fighters = [], bullets = [], cells = [], fx = [], dmgTexts = [], smokes = [], player = null;
 let view = 'menu', gameTime = 0, gasHalf = HALF + 4, running = false, ended = false, slowmo = 1, shake = 0;
 
 const bulletGeo = new THREE.BoxGeometry(0.07, 0.07, 3.2), trailGeo = new THREE.BoxGeometry(0.035, 0.035, 8);
@@ -567,17 +581,38 @@ function clearWorld(){
   for (const c of cells) scene.remove(c.mesh);
   for (const e of fx) scene.remove(e.mesh);
   for (const d of dmgTexts) d.el.remove();
-  fighters = []; bullets = []; cells = []; fx = []; dmgTexts = [];
+  for (const sm of smokes) scene.remove(sm.mesh);
+  fighters = []; bullets = []; cells = []; fx = []; dmgTexts = []; smokes = [];
 }
 
 function startMatch(){
   clearWorld(); buildMap(); buildMeshes();
   const order = spawns.map((s, i) => i).sort(() => Math.random() - 0.5);
   player = newFighter('You', [0x5c6b3b, 0xb3362c], true, spawns[order[0]]);
+  player.gad = {id: gadget, uses: 3}; renderGad();
   for (let k = 0; k < 9; k++) newFighter(NAMES[k], COATS[k], false, spawns[order[k + 1]]);
   view = 'game'; gameTime = 0; gasHalf = HALF + 4; running = true; ended = false; slowmo = 1; shake = 0;
   $('menu').classList.add('hide'); $('end').classList.add('hide'); $('hud').classList.remove('hide');
   $('gasMsg').classList.add('hide');
+}
+
+
+// ---------- gadgets ----------
+const GADGETS = {
+  smoke: {name: 'Smoke Bomb', info: 'Hide in smoke for 5 seconds', icon: '<svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17.5 18z" fill="#dfe8f2" stroke="#1a1410" stroke-width="1.8" stroke-linejoin="round"/></svg>'},
+  tea: {name: 'Tea Break', info: 'Heal 1200 health', icon: '<svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16" fill="#fff8ea" stroke="#1a1410" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 3.5v3M7.5 4.5v2" stroke="#fff8ea" stroke-width="1.8" stroke-linecap="round"/></svg>'},
+  boots: {name: 'Quick Boots', info: 'Run 50% faster for 4 seconds', icon: '<svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="#1a1410" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="#ffc928" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+};
+let gadget = 'smoke'; try { const g = localStorage.getItem('ms_gad'); if (GADGETS[g]) gadget = g; } catch (e) {}
+function pickGadget(id){
+  gadget = id; try { localStorage.setItem('ms_gad', id); } catch (e) {}
+  document.querySelectorAll('.gb').forEach(b => b.classList.toggle('on', b.dataset.g === id));
+  $('gadInfo').textContent = GADGETS[id].name + ': ' + GADGETS[id].info;
+}
+document.querySelectorAll('.gb').forEach(b => b.onclick = () => { audio(); pickGadget(b.dataset.g); });
+pickGadget(gadget);
+function renderGad(){
+  const g = player.gad; $('gad').innerHTML = GADGETS[g.id].icon + '<b>' + g.uses + '</b>'; $('gad').classList.toggle('off', g.uses <= 0);
 }
 
 // ---------- helpers ----------
@@ -598,7 +633,8 @@ function rayLen(x, z, a, max){
   for (let d = 0.5; d < max; d += 0.4) if (cellAt(x + dx * d, z + dz * d) === 1) return d;
   return max;
 }
-const hidden = f => cellAt(f.x, f.z) === 2 && f.reveal <= 0;
+const inSmoke = f => smokes.some(sm => Math.hypot(sm.x - f.x, sm.z - f.z) < 3.2);
+const hidden = f => (cellAt(f.x, f.z) === 2 || inSmoke(f)) && f.reveal <= 0;
 const canSee = (a, b) => !hidden(b) || Math.hypot(a.x - b.x, a.z - b.z) < 3.8;
 const dmgOf = f => BASE.dmg * (1 + f.cells * 0.1);
 
@@ -611,12 +647,12 @@ function fire(f, angle, isSuper){
   const mesh = new THREE.Group();
   mesh.add(new THREE.Mesh(bulletGeo, isSuper ? superMat : bulletMat));
   mesh.add(new THREE.Mesh(trailGeo, trailMat));
-  if (isSuper) mesh.children[0].scale.set(2.2, 2.2, 1);
+  if (isSuper){ mesh.children[0].scale.set(6, 6, 1.4); mesh.children[1].scale.set(6, 6, 1); }
   let sd = 2.4; if (cellAt(f.x + dx * sd, f.z + dz * sd) === 1) sd = 0.6;
   const sx = f.x + dx * sd + Math.cos(angle) * 0.22, sz = f.z + dz * sd - Math.sin(angle) * 0.22;
   mesh.position.set(sx, 1.72, sz); mesh.rotation.y = angle; scene.add(mesh);
   bullets.push({owner: f, x: sx, z: sz, dx, dz, dist: 0, range: isSuper ? BASE.srange : BASE.range, dmg: isSuper ? BASE.sdmg * (1 + f.cells * 0.1) : dmgOf(f),
-    pierce: isSuper, hits: new Set(), mesh, sup: isSuper, life: 0});
+    pierce: isSuper, speed: isSuper ? 44 : BASE.bspeed, rad: isSuper ? 1.15 : 0.6, hits: new Set(), mesh, sup: isSuper, life: 0});
   // muzzle flash
   const fl = new THREE.Mesh(flashGeo, flashMat.clone()); fl.position.set(sx, 1.72, sz); scene.add(fl);
   fx.push({mesh: fl, t: 0, dur: 0.08, kind: 'flash'});
@@ -631,8 +667,8 @@ function sparks(x, y, z, mat, n, spread = 5){
     fx.push({mesh: m, t: 0, dur: 0.35 + Math.random() * 0.25, kind: 'spark', vx: (Math.random() - 0.5) * spread, vy: 2 + Math.random() * 4, vz: (Math.random() - 0.5) * spread});
   }
 }
-function popDmg(x, y, z, v, col){
-  const el = document.createElement('div'); el.className = 'dmg out'; el.textContent = Math.round(v); el.style.color = col;
+function popDmg(x, y, z, v, col, text){
+  const el = document.createElement('div'); el.className = 'dmg out'; el.textContent = text || Math.round(v); el.style.color = col;
   $('tags').appendChild(el); dmgTexts.push({el, x, y, z, t: 0});
 }
 function damage(f, amt, src){
@@ -688,6 +724,30 @@ async function go(){
 $('play').onclick = go; $('again').onclick = go; $('toMenu').onclick = toMenu;
 $('modeBtn').onclick = () => { const b = $('modeBtn'); b.animate([{transform: 'translateX(-4px)'}, {transform: 'translateX(4px)'}, {transform: 'none'}], {duration: 180}); };
 
+
+const smokeMat = new THREE.MeshStandardMaterial({color: 0xd5dce2, roughness: 1, transparent: true, opacity: 0.6, depthWrite: false});
+const smokeGeo = new THREE.IcosahedronGeometry(1, 2);
+function useGadget(){
+  if (view !== 'game' || !running || ended || !player.alive) return;
+  const gd = player.gad; if (!gd || gd.uses <= 0) return;
+  audio();
+  if (gd.id === 'smoke'){
+    const mesh = new THREE.Group();
+    for (let k = 0; k < 9; k++){ const m = new THREE.Mesh(smokeGeo, smokeMat); const a = k / 9 * 6.28, r = k ? 1.6 + (k % 2) * 0.6 : 0; m.position.set(Math.cos(a) * r, 1.0 + (k % 3) * 0.35, Math.sin(a) * r); m.scale.setScalar(1.3 + (k % 3) * 0.25); mesh.add(m); }
+    mesh.position.set(player.x, 0, player.z); mesh.scale.setScalar(0.1); scene.add(mesh);
+    smokes.push({x: player.x, z: player.z, t: 0, mesh});
+    sfx.gadget(120);
+  } else if (gd.id === 'tea'){
+    if (player.hp >= player.maxHp) return;
+    const add = Math.min(1200, player.maxHp - player.hp); player.hp += add;
+    popDmg(player.x, 2.8, player.z, add, '#8bff9a', '+' + Math.round(add)); sparks(player.x, 1.5, player.z, M(0x8bff9a), 10, 4);
+    sfx.gadget(500);
+  } else {
+    player.boost = 4; sfx.gadget(700);
+  }
+  gd.uses--; renderGad();
+}
+
 // ---------- input ----------
 const input = {mx: 0, mz: 0, aiming: null, aimA: 0, aimManual: false, keys: {}, mouseA: null};
 const joy = {L: null, A: null, S: null};
@@ -698,6 +758,7 @@ function showKnob(id, cx, cy, dx, dy){ const e = $(id); e.classList.remove('hide
 addEventListener('pointerdown', e => {
   if (view !== 'game' || !running || ended || e.target.closest('button')) return;
   audio();
+  if (e.target.closest('#gad')){ useGadget(); e.preventDefault(); return; }
   const t = e.target.closest('#atk,#sup');
   if (t && e.pointerType !== 'mouse'){
     const kind = t.id === 'atk' ? 'A' : 'S';
@@ -739,11 +800,11 @@ addEventListener('pointerup', release); addEventListener('pointercancel', releas
 
 // desktop
 const mouse = {x: 0, y: 0, on: false};
-addEventListener('keydown', e => { input.keys[e.code] = true; if (e.code === 'KeyE' && running && player.alive && input.mouseA != null) fire(player, input.mouseA, true); });
+addEventListener('keydown', e => { input.keys[e.code] = true; if ((e.code === 'KeyQ' || e.code === 'Space') && view === 'game') { useGadget(); e.preventDefault(); } if (e.code === 'KeyE' && running && player.alive && input.mouseA != null) fire(player, input.mouseA, true); });
 addEventListener('keyup', e => { input.keys[e.code] = false; });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse'){ mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; } });
 addEventListener('mousedown', e => {
-  if (view !== 'game' || TOUCH || e.target.closest('button') || !running || !player.alive || input.mouseA == null) return;
+  if (view !== 'game' || TOUCH || e.target.closest('button,#gad') || !running || !player.alive || input.mouseA == null) return;
   audio();
   if (e.button === 0) fire(player, input.mouseA, false);
   if (e.button === 2) fire(player, input.mouseA, true);
@@ -858,7 +919,7 @@ function update(dt){
     let mx, mz;
     if (f.isPlayer){ mx = f.ix || 0; mz = f.iz || 0; }
     else [mx, mz] = botThink(f, dt);
-    const sp = BASE.speed;
+    const sp = BASE.speed * ((f.boost || 0) > 0 ? 1.5 : 1); if (f.boost > 0){ f.boost -= dt; if (Math.random() < 0.4) sparks(f.x, 0.3, f.z, sparkMats.hit, 1, 1.5); }
     const px = f.x, pz = f.z;
     moveCircle(f, mx * sp * dt, mz * sp * dt);
     f.vx = (f.x - px) / dt; f.vz = (f.z - pz) / dt;
@@ -902,7 +963,7 @@ function update(dt){
 
   // bullets
   for (let i = bullets.length - 1; i >= 0; i--){
-    const b = bullets[i], step = BASE.bspeed * dt, n = Math.ceil(step / 0.35);
+    const b = bullets[i], step = b.speed * dt, n = Math.ceil(step / 0.35);
     let dead = false;
     for (let s = 0; s < n && !dead; s++){
       const st = step / n; b.x += b.dx * st; b.z += b.dz * st; b.dist += st;
@@ -917,7 +978,7 @@ function update(dt){
       }
       for (const f of fighters){
         if (f === b.owner || !f.alive || b.hits.has(f)) continue;
-        if (Math.hypot(f.x - b.x, f.z - b.z) < 0.6){
+        if (Math.hypot(f.x - b.x, f.z - b.z) < b.rad){
           b.hits.add(f); damage(f, b.dmg, b.owner); sparks(b.x, 1.3, b.z, sparkMats.hit, 6);
           if (!b.pierce){ dead = true; break; }
         }
@@ -937,6 +998,11 @@ function update(dt){
     if (e.kind === 'spark'){ e.vy -= 18 * dt; e.mesh.position.x += e.vx * dt; e.mesh.position.y = Math.max(0.05, e.mesh.position.y + e.vy * dt); e.mesh.position.z += e.vz * dt; e.mesh.scale.setScalar(1 - k); }
     else { e.mesh.scale.setScalar(1 + k * 2); e.mesh.material.opacity = 1 - k; }
     if (k >= 1){ scene.remove(e.mesh); fx.splice(i, 1); }
+  }
+  for (let i = smokes.length - 1; i >= 0; i--){
+    const sm = smokes[i]; sm.t += dt;
+    sm.mesh.scale.setScalar(Math.min(1, 0.1 + sm.t * 3.5)); sm.mesh.rotation.y += dt * 0.3;
+    if (sm.t > 5){ scene.remove(sm.mesh); smokes.splice(i, 1); }
   }
   shake = Math.max(0, shake - dt * 2.2);
 }
@@ -962,7 +1028,7 @@ function renderGame(dt){
   if (aA != null && player.alive){
     const r = sup ? BASE.srange : BASE.range, len = sup ? r : rayLen(player.x, player.z, aA, r);
     aimMesh.visible = true; aimMesh.position.set(player.x, 0.06, player.z); aimMesh.rotation.set(-Math.PI / 2, 0, aA + Math.PI);
-    aimMesh.scale.set(sup ? 0.5 : 0.3, len, 1); aimMat.color.setHex(sup ? 0xffc928 : 0xffffff); aimMat.opacity = TOUCH ? 0.6 : 0.3;
+    aimMesh.scale.set(sup ? 1.7 : 0.3, len, 1); aimMat.color.setHex(sup ? 0xffc928 : 0xffffff); aimMat.opacity = TOUCH ? 0.6 : 0.3;
   } else aimMesh.visible = false;
 
   // tags
