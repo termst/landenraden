@@ -11,12 +11,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4 9 10 1-7.5 6.5 2.5 10-9-5.5-9 5.5 2.5-10L2 12l10-1z' fill='%23ffc928' stroke='%23231a10' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1a1410;--paper:#fff8ea;--sun:#ffc928;--sun-d:#b9800b;--sky:#1d3a5c;--leaf:#55b34a;--leaf-d:#2c6b27;--blood:#e23b2e;--cell:#3ee0d0;
---disp:'Bowlby One','Arial Black',Impact,sans-serif;--ui:'Barlow Condensed','Arial Narrow',sans-serif}
+--disp:'Lilita One','Arial Black',Impact,sans-serif;--ui:'Lilita One','Arial Black',Impact,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--paper);font-family:var(--ui);font-weight:600;
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--paper);font-family:var(--ui);font-weight:400;letter-spacing:.01em;
  user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .out{paint-order:stroke fill;-webkit-text-stroke:5px var(--ink);text-shadow:0 3px 0 var(--ink)}
@@ -29,31 +29,25 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* menu */
 #menu .brand{position:absolute;left:calc(env(safe-area-inset-left) + 22px);top:14px;font-family:var(--disp);font-size:44px;line-height:1;color:var(--sun);letter-spacing:.01em}
 #menu .brand span{color:var(--paper)}
-#menu .tro{position:absolute;top:18px;right:calc(env(safe-area-inset-right) + 86px);display:flex;align-items:center;gap:8px;background:#0e2036;border:3px solid var(--ink);border-radius:8px;padding:4px 14px 4px 8px;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+#menu .tro{position:absolute;top:18px;right:calc(env(safe-area-inset-right) + 86px);display:flex;align-items:center;gap:8px;background:#0e2036;border:3px solid var(--ink);border-radius:8px;padding:4px 14px 4px 8px;font-size:24px;font-weight:400;font-variant-numeric:tabular-nums}
 #menu .tro svg{width:28px;height:28px}
 .iconbtn{position:absolute;top:16px;width:52px;height:50px;border:3px solid var(--ink);border-radius:8px;background:#0e2036;display:grid;place-items:center;box-shadow:0 4px 0 var(--ink)}
 .iconbtn svg{width:26px;height:26px}
 .iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 #snd{right:calc(env(safe-area-inset-right) + 22px)}
-#card{position:absolute;left:calc(env(safe-area-inset-left) + 22px);top:84px;width:250px}
-#card h2{margin:0;font-family:var(--disp);font-weight:400;font-size:34px;line-height:1.05}
-#card .cls{font-size:20px;color:var(--sun);margin:2px 0 10px}
-#card .bio{font-size:17px;line-height:1.3;margin:0 0 12px;color:#dfe8f2}
-#card table{border-collapse:collapse;font-size:18px;width:100%}
-#card td{padding:3px 0}
-#card td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
-#card tr+tr td{border-top:2px solid rgba(255,255,255,.12)}
-#modeBtn{position:absolute;right:calc(env(safe-area-inset-right) + 244px);bottom:22px;height:84px;width:210px;border:4px solid var(--ink);border-radius:10px;background:#2e7bc4;box-shadow:0 6px 0 var(--ink);text-align:left;padding:8px 14px}
-#modeBtn small{display:block;font-size:16px;color:#cfe6ff}
-#modeBtn b{display:block;font-family:var(--disp);font-weight:400;font-size:22px;line-height:1.1}
-#modeBtn i{font-style:normal;font-size:15px;color:#cfe6ff}
+#card{position:absolute;left:calc(env(safe-area-inset-left) + 22px);top:80px;width:200px}
+#card h2{margin:0;font-family:var(--disp);font-weight:400;font-size:38px;line-height:1}
+#card .cls{font-size:22px;color:var(--sun);margin:2px 0 12px}
+.st{display:flex;justify-content:space-between;font-size:20px;padding:4px 0;color:#dfe8f2}
+.st b{font-weight:400;color:#fff;font-variant-numeric:tabular-nums}
+#modeBtn{position:absolute;right:calc(env(safe-area-inset-right) + 244px);bottom:22px;height:84px;width:200px;border:4px solid var(--ink);border-radius:10px;background:#2e7bc4;box-shadow:0 6px 0 var(--ink);padding:6px 14px;display:grid;place-items:center}
+#modeBtn b{display:block;font-family:var(--disp);font-weight:400;font-size:24px;line-height:1.05;text-align:center}
 #play{position:absolute;right:calc(env(safe-area-inset-right) + 22px);bottom:22px;width:206px;height:84px;border:4px solid var(--ink);border-radius:10px;background:var(--sun);color:var(--ink);font-family:var(--disp);font-size:40px;box-shadow:0 6px 0 var(--ink),inset 0 -8px 0 var(--sun-d)}
 #play:active,#modeBtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink),inset 0 -8px 0 var(--sun-d)}
-#hint{position:absolute;left:calc(env(safe-area-inset-left) + 22px);bottom:20px;font-size:16px;color:#bcd0e4;max-width:300px;line-height:1.3}
 
 /* hud */
 #hud .top{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
-.pill{background:rgba(14,32,54,.85);border:3px solid var(--ink);border-radius:8px;padding:2px 14px;font-size:24px;font-weight:800;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.pill{background:rgba(14,32,54,.85);border:3px solid var(--ink);border-radius:8px;padding:2px 14px;font-size:24px;font-weight:400;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 .pill svg{width:22px;height:22px}
 #gasMsg{position:absolute;top:58px;left:50%;transform:translateX(-50%);font-family:var(--disp);font-size:22px;color:#c6ff4a;pointer-events:none}
 #joyL,#joyR,#joyS{position:absolute;border-radius:50%;pointer-events:none}
@@ -72,11 +66,11 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
 #joyR i,#joyS i{width:58px;height:58px;margin:-29px;border:3px solid var(--ink)}
 #joyR i{background:rgba(255,120,100,.85)}#joyS i{background:rgba(255,215,80,.9)}
 .tag{position:absolute;transform:translate(-50%,-100%);text-align:center;pointer-events:none;white-space:nowrap}
-.tag .nm{font-size:15px;font-weight:800;line-height:1}
+.tag .nm{-webkit-text-stroke:3px var(--ink);font-size:15px;font-weight:400;line-height:1}
 .tag .hp{margin:2px auto 0;width:70px;height:13px;background:#2b0f0c;border:2px solid var(--ink);border-radius:4px;overflow:hidden;position:relative}
 .tag .hp b{position:absolute;inset:0;background:var(--blood);transform-origin:left}
 .tag.me .hp b{background:var(--leaf)}
-.tag .hp span{position:absolute;inset:-2px 0 0;font-size:12px;line-height:13px;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.tag .hp span{position:absolute;inset:-2px 0 0;font-size:12px;line-height:13px;color:#fff;font-weight:400;font-variant-numeric:tabular-nums}
 .tag .am{display:flex;gap:2px;width:70px;margin:2px auto 0}
 .tag .am i{flex:1;height:7px;background:#3a2b10;border:1.5px solid var(--ink);border-radius:2px;position:relative;overflow:hidden}
 .tag .am i b{position:absolute;inset:0;background:#ff9d1c;transform-origin:left}
@@ -88,7 +82,7 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
 #end .box{text-align:center}
 #end .rk{font-family:var(--disp);font-size:96px;line-height:1;color:var(--sun)}
 #end .sub{font-size:28px;margin:6px 0 4px}
-#end .td{font-size:26px;font-weight:800;margin-bottom:22px}
+#end .td{font-size:26px;font-weight:400;margin-bottom:22px}
 #end .row{display:flex;gap:16px;justify-content:center}
 .bigbtn{height:64px;padding:0 28px;border:4px solid var(--ink);border-radius:10px;font-family:var(--disp);font-size:24px;box-shadow:0 5px 0 var(--ink)}
 .bigbtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
@@ -98,7 +92,7 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
 #rotate svg{width:90px;height:90px;margin-bottom:14px}
 #rotate p{font-family:var(--disp);font-size:24px;margin:0}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:grid}}
-@media (max-height:420px){#card{top:70px;width:220px}#card .bio{display:none}#menu .brand{font-size:36px}}
+@media (max-height:420px){#card{top:66px}#menu .brand{font-size:36px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -112,17 +106,12 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
   <div id="card">
     <h2 class="out">Miranda</h2>
     <div class="cls out">Sniper</div>
-    <p class="bio out">Retired, not tired. Seventy-one, reading glasses on, and she still clips a coin at fifty paces.</p>
-    <table class="out">
-      <tr><td>Health</td><td>2600</td></tr>
-      <tr><td>Shot damage</td><td>1300</td></tr>
-      <tr><td>Range</td><td>Very long</td></tr>
-      <tr><td>Super</td><td>Long Shot</td></tr>
-    </table>
+    <div class="st out"><span>Health</span><b>2600</b></div>
+    <div class="st out"><span>Damage</span><b>1300</b></div>
+    <div class="st out"><span>Range</span><b>Long</b></div>
   </div>
-  <button id="modeBtn" aria-label="Game mode"><small>Mode</small><b class="out">Solo Showdown</b><i>Dustbowl Yard, 10 players</i></button>
+  <button id="modeBtn" aria-label="Game mode"><b class="out">Solo Showdown</b></button>
   <button id="play">Play</button>
-  <div id="hint" class="out"></div>
 </div>
 
 <div id="hud" class="layer hide">
@@ -130,7 +119,7 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
     <div class="pill out" aria-label="Fighters left"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="#fff8ea" stroke="#1a1410" stroke-width="1.5"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z" fill="#fff8ea" stroke="#1a1410" stroke-width="1.5"/></svg><span id="leftN">10</span></div>
     <div class="pill out" aria-label="Power cells"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="#3ee0d0" stroke="#1a1410" stroke-width="2"/><path d="M13 7l-4 6h3l-1 4 4-6h-3z" fill="#1a1410"/></svg><span id="cellN">0</span></div>
   </div>
-  <div id="gasMsg" class="out hide">The cloud is closing in</div>
+  <div id="gasMsg" class="out hide">Cloud closing in</div>
   <div id="tags" class="layer" style="pointer-events:none"></div>
   <div id="joyL" class="hide"><i></i></div>
   <div id="sup" aria-label="Super"><div class="fill"></div><svg viewBox="0 0 24 24"><path d="M12 2l2.8 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6 3.4 1.5-6.8L2.3 9l6.9-.7z" fill="#fff8ea" stroke="#1a1410" stroke-width="1.6"/></svg></div>
@@ -142,13 +131,12 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
 <div id="end" class="layer hide">
   <div class="box">
     <div class="rk out" id="endRank">#1</div>
-    <div class="sub out" id="endSub">Last one standing</div>
     <div class="td out" id="endTro">+10 trophies</div>
-    <div class="row"><button class="bigbtn b out" id="toMenu">Menu</button><button class="bigbtn y" id="again">Play again</button></div>
+    <div class="row"><button class="bigbtn b out" id="toMenu">Menu</button><button class="bigbtn y" id="again">Again</button></div>
   </div>
 </div>
 
-<div id="rotate"><div><svg viewBox="0 0 24 24" fill="none" stroke="#ffc928" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M20 15a8 8 0 0 1-8 7M4 9a8 8 0 0 1 8-7" stroke-linecap="round"/></svg><p class="out">Turn your phone sideways</p></div></div>
+<div id="rotate"><div><svg viewBox="0 0 24 24" fill="none" stroke="#ffc928" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M20 15a8 8 0 0 1-8 7M4 9a8 8 0 0 1 8-7" stroke-linecap="round"/></svg><p class="out">Rotate your phone</p></div></div>
 
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -159,9 +147,6 @@ import * as THREE from 'three';
 const $ = id => document.getElementById(id);
 const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 if (!TOUCH) document.documentElement.classList.add('desk');
-$('hint').textContent = TOUCH
-  ? 'Left thumb moves. Tap the red button to auto aim, drag it to aim yourself. Hits charge your Super.'
-  : 'WASD moves. Mouse aims, click fires, right click or E fires the Super. Hits charge your Super.';
 
 // ---------- renderer ----------
 const renderer = new THREE.WebGLRenderer({canvas: $('c'), antialias: true});
@@ -210,55 +195,87 @@ const SKIN = M(0xe9b48f), HAIR = M(0x6a3f22, {roughness: 0.9}), GREY = M(0xc9c2b
   LENS = new THREE.MeshStandardMaterial({color: 0x9fd8ff, transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0.2});
 
 // ---------- Miranda model ----------
+const GOLD = M(0xd9b24a, {metalness: 0.6, roughness: 0.35}), WHITE = M(0xf6f1e6, {roughness: 0.4}), GREYH = M(0xd8d4cc, {roughness: 0.9}),
+  SKIND = M(0xc98f6b), LIP = M(0x9a4a40), SCOPE = new THREE.MeshStandardMaterial({color: 0x7fd3ff, emissive: 0x2a7bb0, emissiveIntensity: 0.7, roughness: 0.2});
+const Y = new THREE.Vector3(0, 1, 0);
 function makeMiranda(coatHex, scarfHex){
-  const g = new THREE.Group(), coat = M(coatHex), scarf = M(scarfHex);
+  const g = new THREE.Group(), coat = M(coatHex), coatD = M(new THREE.Color(coatHex).multiplyScalar(0.65).getHex()), scarf = M(scarfHex);
   const add = (geo, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
+  const limb = (a, b, r, mat, parent) => {
+    const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+    const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.01, len - 2 * r), 4, 10), mat);
+    m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(Y, d.normalize()); m.castShadow = true; parent.add(m); return m;
+  };
   const body = new THREE.Group(); g.add(body);
-  // legs with hip pivots
+  // legs
   const legs = [];
   for (const s of [-1, 1]){
-    const hip = new THREE.Group(); hip.position.set(0.16 * s, 0.72, 0); body.add(hip);
-    add(new THREE.CapsuleGeometry(0.11, 0.42, 4, 8), PANTS, 0, -0.3, 0, hip);
-    add(new THREE.BoxGeometry(0.2, 0.14, 0.32), BOOT, 0, -0.62, 0.05, hip);
+    const hip = new THREE.Group(); hip.position.set(0.15 * s, 0.6, 0); body.add(hip);
+    add(new THREE.CapsuleGeometry(0.1, 0.25, 4, 10), PANTS, 0, -0.22, 0, hip);
+    add(new THREE.CapsuleGeometry(0.115, 0.1, 4, 10), BOOT, 0, -0.5, 0.04, hip).scale.set(1, 0.9, 1.35);
     legs.push(hip);
   }
-  // long coat
-  add(new THREE.CylinderGeometry(0.36, 0.5, 0.95, 10), coat, 0, 0.98, 0, body);
-  add(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 10), DARK, 0, 1.05, 0, body); // belt
-  add(new THREE.SphereGeometry(0.37, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), coat, 0, 1.44, 0, body).scale.set(1, 0.5, 0.9);
-  add(new THREE.TorusGeometry(0.2, 0.08, 6, 12), scarf, 0, 1.55, 0, body).rotation.x = Math.PI / 2;
+  // coat
+  const prof = [[0, 0], [0.5, 0], [0.52, 0.06], [0.4, 0.55], [0.33, 0.8], [0.3, 0.88], [0, 0.9]].map(([x, y]) => new THREE.Vector2(x, y));
+  add(new THREE.LatheGeometry(prof, 20), coat, 0, 0.48, 0, body);
+  add(new THREE.TorusGeometry(0.405, 0.04, 6, 20), DARK, 0, 0.92, 0, body).rotation.x = Math.PI / 2;
+  add(new THREE.BoxGeometry(0.1, 0.09, 0.03), GOLD, 0, 0.92, 0.405, body);
+  for (let k = 0; k < 3; k++) add(new THREE.SphereGeometry(0.03, 8, 6), GOLD, 0.06, 1.1 + k * 0.1, 0.33 - k * 0.012, body);
+  for (const s of [-1, 1]){
+    add(new THREE.BoxGeometry(0.2, 0.17, 0.05), coatD, 0.23 * s, 0.82, 0.37, body).rotation.set(-0.3, s * -0.5, 0); // pockets
+    add(new THREE.SphereGeometry(0.15, 10, 8), coatD, 0.31 * s, 1.27, 0, body); // shoulders
+  }
+  add(new THREE.TorusGeometry(0.27, 0.1, 8, 18), scarf, 0, 1.36, 0, body).rotation.x = Math.PI / 2;
+  const tail = add(new THREE.BoxGeometry(0.16, 0.5, 0.05), scarf, 0.16, 1.1, -0.3, body); tail.rotation.set(0.2, 0, 0.1);
   // head
-  const head = new THREE.Group(); head.position.set(0, 1.92, 0); body.add(head);
-  add(new THREE.SphereGeometry(0.36, 16, 12), SKIN, 0, 0, 0, head);
-  const hairCap = add(new THREE.SphereGeometry(0.39, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), HAIR, 0, 0.03, -0.04, head);
-  hairCap.rotation.x = -0.35;
-  add(new THREE.SphereGeometry(0.19, 10, 8), HAIR, 0, 0.3, -0.26, head); // bun
-  add(new THREE.BoxGeometry(0.08, 0.05, 0.36), GREY, 0.12, 0.37, -0.02, head).rotation.z = -0.25; // grey streak
-  add(new THREE.SphereGeometry(0.06, 8, 6), SKIN, 0, -0.04, 0.36, head); // nose
+  const head = new THREE.Group(); head.position.set(0, 1.86, 0); body.add(head);
+  add(new THREE.SphereGeometry(0.46, 24, 18), SKIN, 0, 0, 0, head).scale.set(1, 0.97, 0.96);
+  add(new THREE.SphereGeometry(0.075, 10, 8), SKIN, 0.47, -0.02, -0.02, head).scale.set(0.5, 1, 0.8);
+  add(new THREE.SphereGeometry(0.075, 10, 8), SKIN, -0.47, -0.02, -0.02, head).scale.set(0.5, 1, 0.8);
+  // hair: back, sides, fringe, bun
+  const hair = add(new THREE.SphereGeometry(0.5, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), HAIR, 0, 0.02, -0.07, head); hair.rotation.x = -0.5;
+  add(new THREE.SphereGeometry(0.5, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.4), HAIR, 0, 0.05, -0.02, head).scale.set(1, 0.9, 0.95);
+  for (const s of [-1, 1]) add(new THREE.CapsuleGeometry(0.1, 0.25, 4, 8), HAIR, 0.43 * s, -0.04, -0.08, head);
+  const bun = add(new THREE.SphereGeometry(0.22, 14, 10), HAIR, 0, 0.5, -0.28, head);
+  add(new THREE.TorusGeometry(0.2, 0.045, 6, 14), HAIR, 0, 0.49, -0.28, bun.parent).rotation.set(1.2, 0, 0);
+  add(new THREE.CylinderGeometry(0.018, 0.018, 0.7, 6), GOLD, 0, 0.52, -0.28, head).rotation.z = Math.PI / 2 + 0.2;
+  add(new THREE.BoxGeometry(0.09, 0.03, 0.34), GREYH, -0.12, 0.43, 0.16, head).rotation.set(0.75, 0, 0.15);
+  // face
   for (const s of [-1, 1]){
-    const rim = add(new THREE.TorusGeometry(0.1, 0.024, 6, 14), DARK, 0.13 * s, 0.04, 0.33, head);
-    add(new THREE.CircleGeometry(0.095, 12), LENS, 0.13 * s, 0.04, 0.335, head);
-    const brow = add(new THREE.BoxGeometry(0.15, 0.035, 0.04), HAIR, 0.13 * s, 0.17, 0.33, head);
-    brow.rotation.z = 0.32 * s; // scowl
-    add(new THREE.BoxGeometry(0.1, 0.02, 0.02), DARK, 0.27 * s, 0.05, 0.27, head).rotation.y = 0.9 * s; // temple
-    void rim;
+    add(new THREE.SphereGeometry(0.075, 12, 10), WHITE, 0.16 * s, 0.03, 0.4, head).scale.set(1, 1, 0.6);
+    add(new THREE.SphereGeometry(0.043, 10, 8), DARK, 0.16 * s, 0.03, 0.44, head);
+    add(new THREE.TorusGeometry(0.135, 0.016, 8, 24), GOLD, 0.16 * s, 0.03, 0.44, head);
+    add(new THREE.CircleGeometry(0.13, 20), LENS, 0.16 * s, 0.03, 0.447, head);
+    const brow = add(new THREE.BoxGeometry(0.17, 0.04, 0.04), GREYH, 0.16 * s, 0.2, 0.42, head); brow.rotation.z = 0.35 * s;
+    add(new THREE.BoxGeometry(0.1, 0.012, 0.012), SKIND, 0.16 * s, -0.12, 0.43, head).rotation.z = 0.2 * s; // crow lines
+    add(new THREE.BoxGeometry(0.012, 0.012, 0.38), GOLD, 0.3 * s, 0.03, 0.26, head); // temples
+    add(new THREE.SphereGeometry(0.06, 8, 6), M(0xe08a7a, {transparent: true, opacity: 0.45}), 0.27 * s, -0.12, 0.38, head).scale.set(1, 0.6, 0.4);
   }
-  add(new THREE.BoxGeometry(0.07, 0.02, 0.02), DARK, 0, 0.05, 0.35, head);
-  add(new THREE.BoxGeometry(0.14, 0.025, 0.02), M(0x8a3b33), 0, -0.17, 0.33, head);
-  // arms
-  for (const s of [-1, 1]){
-    const a = add(new THREE.CapsuleGeometry(0.09, 0.42, 4, 8), coat, 0.38 * s, 1.3, 0.18, body);
-    a.rotation.x = -1.2; a.rotation.z = 0.25 * -s;
-  }
-  // rifle
-  const gun = new THREE.Group(); gun.position.set(0.18, 1.32, 0.35); body.add(gun);
-  add(new THREE.BoxGeometry(0.12, 0.2, 0.42), WOOD, 0, -0.04, -0.18, gun);
-  add(new THREE.BoxGeometry(0.1, 0.13, 0.5), METAL, 0, 0.02, 0.24, gun);
-  add(new THREE.CylinderGeometry(0.035, 0.035, 1.05, 8), METAL, 0, 0.04, 0.95, gun).rotation.x = Math.PI / 2;
-  add(new THREE.CylinderGeometry(0.06, 0.06, 0.38, 10), DARK, 0, 0.16, 0.24, gun).rotation.x = Math.PI / 2;
-  add(new THREE.CylinderGeometry(0.075, 0.06, 0.06, 10), METAL, 0, 0.16, 0.45, gun).rotation.x = Math.PI / 2;
-  add(new THREE.BoxGeometry(0.05, 0.12, 0.05), METAL, 0, -0.1, 0.14, gun);
-  g.userData = {body, legs, gun, head};
+  add(new THREE.BoxGeometry(0.06, 0.012, 0.012), GOLD, 0, 0.05, 0.45, head);
+  add(new THREE.SphereGeometry(0.06, 10, 8), SKIND, 0, -0.07, 0.45, head).scale.set(1, 1.15, 1);
+  add(new THREE.BoxGeometry(0.15, 0.028, 0.03), LIP, 0, -0.22, 0.41, head);
+  // rifle (local to gun group; barrel points +z)
+  const GX = 0.15, GY = 1.12, GZ = 0.3;
+  const gun = new THREE.Group(); gun.position.set(GX, GY, GZ); body.add(gun);
+  add(new THREE.BoxGeometry(0.1, 0.19, 0.42), WOOD, 0, -0.03, -0.3, gun);
+  add(new THREE.BoxGeometry(0.09, 0.13, 0.65), WOOD, 0, 0, 0.12, gun);
+  add(new THREE.BoxGeometry(0.075, 0.1, 0.4), METAL, 0, 0.03, 0.2, gun);
+  add(new THREE.CylinderGeometry(0.024, 0.027, 1.0, 10), METAL, 0, 0.03, 0.95, gun).rotation.x = Math.PI / 2;
+  add(new THREE.CylinderGeometry(0.042, 0.042, 0.13, 10), METAL, 0, 0.03, 1.46, gun).rotation.x = Math.PI / 2;
+  add(new THREE.CylinderGeometry(0.052, 0.052, 0.46, 12), DARK, 0, 0.14, 0.2, gun).rotation.x = Math.PI / 2;
+  for (const z of [0.44, -0.04]) add(new THREE.CylinderGeometry(0.07, 0.06, 0.07, 12), METAL, 0, 0.14, z, gun).rotation.x = Math.PI / 2;
+  add(new THREE.CircleGeometry(0.06, 12), SCOPE, 0, 0.14, -0.077, gun).rotation.y = Math.PI;
+  add(new THREE.BoxGeometry(0.03, 0.06, 0.05), METAL, 0, 0.07, 0.04, gun); add(new THREE.BoxGeometry(0.03, 0.06, 0.05), METAL, 0, 0.07, 0.36, gun);
+  add(new THREE.BoxGeometry(0.04, 0.14, 0.05), METAL, 0, -0.1, 0.0, gun).rotation.x = 0.2;
+  for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.01, 0.01, 0.4, 6), METAL, 0.05 * s, -0.12, 0.8, gun).rotation.set(1.2, 0, 0.15 * s);
+  // arms + hands
+  const hr = new THREE.Vector3(GX, GY - 0.08, GZ - 0.02), hl = new THREE.Vector3(GX, GY - 0.02, GZ + 0.72);
+  limb(new THREE.Vector3(0.33, 1.25, 0), new THREE.Vector3(0.3, 1.1, 0.14).lerp(hr, 0.5), 0.085, coat, body);
+  limb(new THREE.Vector3(0.3, 1.1, 0.14).lerp(hr, 0.5), hr, 0.075, coat, body);
+  limb(new THREE.Vector3(-0.33, 1.25, 0), new THREE.Vector3(-0.28, 1.1, 0.4), 0.085, coat, body);
+  limb(new THREE.Vector3(-0.28, 1.1, 0.4), hl, 0.075, coat, body);
+  add(new THREE.SphereGeometry(0.075, 10, 8), SKIN, hr.x, hr.y, hr.z, body); add(new THREE.SphereGeometry(0.075, 10, 8), SKIN, hl.x, hl.y, hl.z, body);
+  g.userData = {body, legs, gun, head, gz: GZ};
   return g;
 }
 
@@ -357,10 +374,27 @@ const solid = (x, z) => cellAt(x, z) === 1 || !!crateAt(x, z);
 
 // map meshes
 let mapGroup = null;
+
+function canvasTex(w, h, draw, rx = 1, ry = 1){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t;
+}
+const brickTex = canvasTex(128, 128, (x, w, h) => {
+  x.fillStyle = '#6e5f52'; x.fillRect(0, 0, w, h);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 2; k++){
+    const off = r % 2 ? 32 : 0; x.fillStyle = ['#a8927c', '#9d8772', '#b19c86'][(r + k) % 3]; x.fillRect(k * 64 + off + 2, r * 32 + 2, 60, 28);
+  }
+});
+const plankTex = canvasTex(128, 128, (x, w, h) => {
+  x.fillStyle = '#9a6a3a'; x.fillRect(0, 0, w, h);
+  for (let k = 0; k < 4; k++){ x.fillStyle = k % 2 ? '#a8763f' : '#925f30'; x.fillRect(0, k * 32 + 2, w, 28); }
+  x.fillStyle = '#4a2f18'; for (let k = 0; k < 4; k++) x.fillRect(0, k * 32, w, 2);
+  x.fillStyle = '#2b2118'; for (const [px, py] of [[8, 8], [120, 8], [8, 120], [120, 120]]){ x.beginPath(); x.arc(px, py, 3, 0, 7); x.fill(); }
+});
 const wallGeo = new THREE.BoxGeometry(T, 1.7, T), capGeo = new THREE.BoxGeometry(T * 0.98, 0.25, T * 0.98);
-const wallMat = M(0x8c7c6b), capMat = M(0xb7a58e);
-const bushGeo = new THREE.IcosahedronGeometry(0.75, 0), bushMat = M(0x3e8a3a, {flatShading: true, transparent: true}), bushMat2 = M(0x2f6f2e, {flatShading: true, transparent: true});
-const crateGeo = new THREE.BoxGeometry(1.6, 1.4, 1.6), crateMat = M(0x9a6a3a), crateBand = M(0x3ee0d0, {emissive: 0x1a6b63, emissiveIntensity: 0.6});
+const wallMat = M(0xffffff, {map: brickTex}), capMat = M(0xd3c3aa);
+const bushGeo = new THREE.IcosahedronGeometry(0.75, 1), bushMat = M(0x3e8a3a, {flatShading: true, transparent: true}), bushMat2 = M(0x2f6f2e, {flatShading: true, transparent: true});
+const crateGeo = new THREE.BoxGeometry(1.6, 1.4, 1.6), crateMat = M(0xffffff, {map: plankTex}), crateBand = M(0x3ee0d0, {emissive: 0x1a6b63, emissiveIntensity: 0.6});
 function buildMeshes(){
   if (mapGroup) scene.remove(mapGroup);
   mapGroup = new THREE.Group(); scene.add(mapGroup);
@@ -445,7 +479,7 @@ function makeTag(f){
 }
 
 function newFighter(name, coat, isPlayer, sp){
-  const model = makeMiranda(coat[0], coat[1]); model.scale.setScalar(1.45); scene.add(model);
+  const model = makeMiranda(coat[0], coat[1]); model.scale.setScalar(1.4); scene.add(model);
   const f = {name, isPlayer, x: sp[0], z: sp[1], vx: 0, vz: 0, hp: BASE.hp, maxHp: BASE.hp, ammo: 3, charge: 0, cells: 0, alive: true,
     face: Math.atan2(-sp[0], -sp[1]), aim: 0, lastHit: -9, lastAtk: -9, reveal: 0, lock: 0, kick: 0, walk: 0, model, deadT: 0,
     ai: {t: 0, goal: null, strafe: 1, fireCd: 1 + Math.random(), react: 0}};
@@ -503,12 +537,13 @@ function fire(f, angle, isSuper){
   mesh.add(new THREE.Mesh(bulletGeo, isSuper ? superMat : bulletMat));
   mesh.add(new THREE.Mesh(trailGeo, trailMat));
   if (isSuper) mesh.children[0].scale.set(2.2, 2.2, 1);
-  const sx = f.x + dx * 1.6 + Math.cos(angle) * 0.18, sz = f.z + dz * 1.6 - Math.sin(angle) * 0.18;
-  mesh.position.set(sx, 1.36, sz); mesh.rotation.y = angle; scene.add(mesh);
+  let sd = 2.4; if (cellAt(f.x + dx * sd, f.z + dz * sd) === 1) sd = 0.6;
+  const sx = f.x + dx * sd + Math.cos(angle) * 0.22, sz = f.z + dz * sd - Math.sin(angle) * 0.22;
+  mesh.position.set(sx, 1.72, sz); mesh.rotation.y = angle; scene.add(mesh);
   bullets.push({owner: f, x: sx, z: sz, dx, dz, dist: 0, range: isSuper ? BASE.srange : BASE.range, dmg: isSuper ? BASE.sdmg * (1 + f.cells * 0.1) : dmgOf(f),
     pierce: isSuper, hits: new Set(), mesh, sup: isSuper, life: 0});
   // muzzle flash
-  const fl = new THREE.Mesh(flashGeo, flashMat.clone()); fl.position.set(sx, 1.36, sz); scene.add(fl);
+  const fl = new THREE.Mesh(flashGeo, flashMat.clone()); fl.position.set(sx, 1.72, sz); scene.add(fl);
   fx.push({mesh: fl, t: 0, dur: 0.08, kind: 'flash'});
   const near = player && Math.hypot(f.x - player.x, f.z - player.z) < 22;
   if (f.isPlayer){ shake = Math.min(1, shake + (isSuper ? 0.5 : 0.25)); isSuper ? sfx.sup() : sfx.shot(true); } else if (near) sfx.shot(false);
@@ -561,7 +596,6 @@ function endMatch(rank){
   const d = REWARD[rank - 1]; trophies = Math.max(0, trophies + d); try { localStorage.setItem('ms_tro', trophies); } catch (e) {} $('troN').textContent = trophies;
   setTimeout(() => {
     $('endRank').textContent = '#' + rank;
-    $('endSub').textContent = rank === 1 ? 'Last one standing' : rank <= 4 ? 'Close one. Top four.' : 'Knocked out';
     $('endTro').textContent = (d >= 0 ? '+' : '') + d + ' trophies';
     $('endTro').style.color = d > 0 ? '#ffc928' : d < 0 ? '#ff8a7a' : '#fff8ea';
     $('end').classList.remove('hide'); $('hud').classList.add('hide');
@@ -782,7 +816,7 @@ function update(dt){
     const sw = moving ? Math.sin(f.walk) * 0.6 : 0;
     u.legs[0].rotation.x = sw; u.legs[1].rotation.x = -sw;
     u.body.position.y = moving ? Math.abs(Math.cos(f.walk)) * 0.07 : 0;
-    u.gun.position.z = 0.35 - f.kick * 0.18; u.gun.rotation.x = -f.kick * 0.25;
+    u.gun.position.z = u.gz - f.kick * 0.1; u.gun.rotation.x = -f.kick * 0.12;
     const vis = f.isPlayer || canSee(player, f);
     m.visible = vis;
   }
@@ -812,7 +846,7 @@ function update(dt){
         }
       }
     }
-    b.mesh.position.set(b.x, 1.36, b.z);
+    b.mesh.position.set(b.x, 1.72, b.z);
     b.life += dt; b.mesh.children[1].scale.z = Math.min(1, b.dist / 8);
     if (dead){ scene.remove(b.mesh); bullets.splice(i, 1); }
   }
@@ -884,7 +918,7 @@ function renderMenu(dt){
   menuT += dt;
   const narrow = innerWidth / innerHeight < 1.5;
   menuCam.aspect = innerWidth / innerHeight; menuCam.updateProjectionMatrix();
-  menuCam.position.set(narrow ? -0.6 : -1.2, 2.2, 7.4); menuCam.lookAt(narrow ? -0.6 : -1.2, 1.15, 0);
+  menuCam.position.set(narrow ? 0.6 : 1.5, 2.2, 7.6); menuCam.lookAt(narrow ? 0.6 : 1.5, 1.2, 0);
   hero.rotation.y = Math.sin(menuT * 0.5) * 0.5 + 0.35;
   const u = hero.userData; u.body.position.y = Math.sin(menuT * 2) * 0.025; u.head.rotation.z = Math.sin(menuT * 0.7) * 0.05;
   renderer.render(menuScene, menuCam);
