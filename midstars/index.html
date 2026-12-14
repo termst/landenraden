@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>MidStars</title>
+<meta name="claude:search" content="MidStars is a top-down 3D battle royale shooter. You play Miranda, an old sniper with glasses and brown hair, in Solo Showdown against 9 bots: collect power cells from crates, hide in bushes and outlast the shrinking poison cloud. Built for landscape phones with twin thumb joysticks, also playable with keyboard and mouse. Similar to Brawl Stars style brawler games.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4 9 10 1-7.5 6.5 2.5 10-9-5.5-9 5.5 2.5-10L2 12l10-1z' fill='%23ffc928' stroke='%23231a10' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -175,7 +176,7 @@ function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspe
 addEventListener('resize', resize); resize();
 
 // ---------- audio ----------
-let actx = null, muted = localStorage.getItem('ms_mute') === '1';
+let actx = null, muted = false; try { muted = localStorage.getItem('ms_mute') === '1'; } catch (e) {}
 function audio(){ if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; }
 function noise(dur, f, q, vol, t0 = 0){
   if (muted || !actx) return; const a = actx, n = a.sampleRate * dur | 0, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
@@ -200,7 +201,7 @@ const sfx = {
 };
 function setSndIcon(){ $('sndW').style.display = muted ? 'none' : ''; }
 setSndIcon();
-$('snd').onclick = () => { muted = !muted; localStorage.setItem('ms_mute', muted ? '1' : '0'); setSndIcon(); audio(); };
+$('snd').onclick = () => { muted = !muted; try { localStorage.setItem('ms_mute', muted ? '1' : '0'); } catch (e) {} setSndIcon(); audio(); };
 
 // ---------- materials ----------
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({color: c, roughness: 0.8, metalness: 0, ...o});
@@ -553,11 +554,11 @@ function kill(f){
 
 // ---------- end / trophies ----------
 const REWARD = [10, 8, 7, 6, 4, 2, 0, -1, -2, -3];
-let trophies = +(localStorage.getItem('ms_tro') || 0);
+let trophies = 0; try { trophies = +(localStorage.getItem('ms_tro') || 0); } catch (e) {}
 $('troN').textContent = trophies;
 function endMatch(rank){
   if (ended) return; ended = true; slowmo = 0.3;
-  const d = REWARD[rank - 1]; trophies = Math.max(0, trophies + d); localStorage.setItem('ms_tro', trophies); $('troN').textContent = trophies;
+  const d = REWARD[rank - 1]; trophies = Math.max(0, trophies + d); try { localStorage.setItem('ms_tro', trophies); } catch (e) {} $('troN').textContent = trophies;
   setTimeout(() => {
     $('endRank').textContent = '#' + rank;
     $('endSub').textContent = rank === 1 ? 'Last one standing' : rank <= 4 ? 'Close one. Top four.' : 'Knocked out';
