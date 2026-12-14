@@ -209,19 +209,31 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
 #gpop.hide{display:none}
 .gbox{position:relative;width:min(780px,94vw);height:min(340px,88vh);display:flex;background:#2e7bc4;border:4px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--ink);overflow:hidden}
 .gbox img{width:36%;height:100%;flex:none;object-fit:cover;object-position:center top}
-.gright{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px;padding:12px 14px 14px 4px}
+.gright{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px;padding:12px 14px 14px 4px}
 .gtabs{display:flex;gap:22px;padding-right:58px}
-.gcard{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;background:#1f5f9e;border:4px solid var(--ink);border-radius:10px;box-shadow:inset 0 0 0 3px #ffd45c}
-.gbig{width:64px;height:64px;display:grid;place-items:center;background:#2e7bc4;border:4px solid var(--ink);border-radius:14px;transform:rotate(45deg)}
+.gcard{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 10px;text-align:center;background:#1f5f9e;border:4px solid var(--ink);border-radius:10px;box-shadow:inset 0 0 0 3px #ffd45c}
+.gbig{width:44px;height:44px;flex:none;margin-top:6px;display:grid;place-items:center;background:#2e7bc4;border:4px solid var(--ink);border-radius:14px;transform:rotate(45deg)}
 .gbig.s-on{background:#3f9b4a}.gbig.s-locked{background:#3a4452}
-.gbig svg{width:36px;height:36px;transform:rotate(-45deg)}
-.gcard h4{margin:10px 0 0;font-family:var(--disp);font-weight:400;font-size:26px}
-.gcard p{margin:0 0 6px;font-size:18px;line-height:1.25}
+.gbig svg{width:26px;height:26px;transform:rotate(-45deg)}
+.gcard h4{margin:2px 0 0;font-family:var(--disp);font-weight:400;font-size:24px;line-height:1.1}
+.gcard p{margin:0 0 4px;font-size:17px;line-height:1.2}
 .gcard p em{font-style:normal;color:#8bff9a}
 .gclose{position:absolute;right:10px;top:10px;width:50px;height:46px;display:grid;place-items:center;background:var(--blood);border:3px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 var(--ink)}
 .gclose svg{width:24px;height:24px}
+.gcard .buy{height:42px}
 .buy.sel:disabled{background:var(--sun);color:var(--ink)}
 .hide{display:none!important}
+@property --ra{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes rareSpin{to{--ra:360deg}}
+.gs.rare::before{content:'';position:absolute;inset:1px;border-radius:16px;transform:rotate(45deg);background:conic-gradient(from var(--ra),#ffd45c,#ff6aa8,#7ae0ff,#8bff9a,#ffd45c);animation:rareSpin 3s linear infinite}
+.gs.rare .d{background:linear-gradient(135deg,#ffe07a,#ff8a1f)}
+.gs.rare.s-locked .d,.gs.rare.s-buy .d{background:linear-gradient(135deg,#a8873a,#8a5520)}
+.gs.rare small{color:#ffd45c}
+.gbig.rare{background:linear-gradient(135deg,#ffe07a,#ff8a1f);box-shadow:0 0 0 4px #fff3c4,0 0 24px 6px rgba(255,200,60,.6)}
+.gcard.rare{border:5px solid transparent;box-shadow:none;background:linear-gradient(160deg,#6b3fa0,#2b2a7a) padding-box,conic-gradient(from var(--ra),#ffd45c,#ff6aa8,#7ae0ff,#8bff9a,#ffd45c) border-box;animation:rareSpin 3s linear infinite}
+.rtag{margin-top:8px;padding:1px 12px;border:3px solid var(--ink);border-radius:6px;background:linear-gradient(90deg,#ffd45c,#ff8a1f);font-size:16px;color:#fff}
+#gad.rare{background:linear-gradient(135deg,#ffe07a,#ff8a1f);box-shadow:0 0 0 3px #fff3c4}
+@media (prefers-reduced-motion:reduce){.gs.rare::before,.gcard.rare{animation:none}}
 #rotate{position:fixed;inset:0;background:var(--sky);display:none;place-items:center;text-align:center;z-index:9;padding:30px}
 #rotate svg{width:90px;height:90px;margin-bottom:14px}
 #rotate p{font-family:var(--disp);font-size:24px;margin:0}
@@ -277,7 +289,7 @@ html.desk #atk{display:none}html.desk #sup{right:40px;bottom:40px}
     <img id="gpImg" alt="Miranda">
     <div class="gright">
       <div class="gtabs" id="gpTabs"></div>
-      <div class="gcard"><div class="gbig" id="gpIcon"></div><h4 class="out" id="gpName"></h4><p class="out" id="gpInfo"></p><div id="gpAct"></div></div>
+      <div class="gcard" id="gpCard"><div class="gbig" id="gpIcon"></div><span class="rtag out hide" id="gpTag">Legendary</span><h4 class="out" id="gpName"></h4><p class="out" id="gpInfo"></p><div id="gpAct"></div></div>
     </div>
     <button class="gclose" id="gpClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff8ea" stroke-width="3.6" stroke-linecap="round"/></svg></button>
   </div>
@@ -350,6 +362,8 @@ function loadSave(){
   if (!d){ d = {}; try { d.trophies = +(localStorage.getItem('ms_tro') || 0); d.muted = localStorage.getItem('ms_mute') === '1'; } catch (e) {} }
   const sv = {coins: 0, trophies: 0, level: 1, owned: [], gadget: null, muted: false, claimed: [], ...d};
   sv.level = Math.min(9, Math.max(1, sv.level | 0));
+  if (sv.owned.includes('boots')){ sv.owned = sv.owned.filter(x => x !== 'boots'); sv.coins += 300; }
+  if (sv.gadget === 'boots') sv.gadget = sv.owned[0] || null;
   sv.stats = {...DEF_STATS, ...(d.stats || {})}; sv.stats.trophiesMax = Math.max(sv.stats.trophiesMax, sv.trophies);
   return sv;
 }
@@ -826,11 +840,12 @@ function startMatch(){
 // ---------- gadgets ----------
 const GADGETS = {
   smoke: {lvl: 3, cost: 100, name: 'Smoke Bomb', info: 'Hide in smoke for 5 seconds', icon: '<svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17.5 18z" fill="#dfe8f2" stroke="#1a1410" stroke-width="1.8" stroke-linejoin="round"/></svg>'},
-  tea: {lvl: 5, cost: 200, name: 'Tea Break', info: 'Heal 1200 health', icon: '<svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16" fill="#fff8ea" stroke="#1a1410" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 3.5v3M7.5 4.5v2" stroke="#fff8ea" stroke-width="1.8" stroke-linecap="round"/></svg>'},
-  boots: {lvl: 7, cost: 300, name: 'Quick Boots', info: 'Run 50% faster for 4 seconds', icon: '<svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="#1a1410" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="#ffc928" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  tea: {lvl: 3, cost: 200, name: 'Tea Break', info: 'Heal 1200 health', icon: '<svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16" fill="#fff8ea" stroke="#1a1410" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 3.5v3M7.5 4.5v2" stroke="#fff8ea" stroke-width="1.8" stroke-linecap="round"/></svg>'},
+  gold: {lvl: 3, cost: 1000, rare: true, name: 'Golden Round', info: 'Your next shot deals 2.5x damage and pierces everything', icon: '<svg viewBox="0 0 24 24"><path d="M8.5 21V11c0-4.5 3.5-8 3.5-8s3.5 3.5 3.5 8v10z" fill="#ffd45c" stroke="#1a1410" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 15.5h7M8.5 18h7" stroke="#b9800b" stroke-width="1.6"/><path d="M11 7.5c.3-1 .8-1.8 1-2.2" stroke="#fff8ea" stroke-width="1.4" stroke-linecap="round"/></svg>'},
 };
 function renderGad(){
   const g = player.gad; $('gad').classList.toggle('hide', !g); if (!g) return;
+  $('gad').classList.toggle('rare', !!GADGETS[g.id].rare);
   $('gad').innerHTML = GADGETS[g.id].icon + '<b>' + g.uses + '</b>'; $('gad').classList.toggle('off', g.uses <= 0);
 }
 
@@ -862,16 +877,17 @@ function fire(f, angle, isSuper){
   if (isSuper){ if (f.charge < 1) return false; f.charge = 0; }
   else { if (f.ammo < 1) return false; f.ammo -= 1; }
   f.aim = angle; f.face = angle; f.lock = 0.22; f.kick = 1; f.lastAtk = gameTime; f.reveal = 1;
+  const gold = !isSuper && f.golden; if (gold) f.golden = false;
   const dx = Math.sin(angle), dz = Math.cos(angle);
   const mesh = new THREE.Group();
-  mesh.add(new THREE.Mesh(bulletGeo, isSuper ? superMat : bulletMat));
+  mesh.add(new THREE.Mesh(bulletGeo, isSuper || gold ? superMat : bulletMat)); if (gold) mesh.children[0].scale.set(2.5, 2.5, 1.2);
   mesh.add(new THREE.Mesh(trailGeo, trailMat));
   if (isSuper){ mesh.children[0].scale.set(6, 6, 1.4); mesh.children[1].scale.set(6, 6, 1); }
   let sd = 2.4; if (cellAt(f.x + dx * sd, f.z + dz * sd) === 1) sd = 0.6;
   const sx = f.x + dx * sd + Math.cos(angle) * 0.22, sz = f.z + dz * sd - Math.sin(angle) * 0.22;
   mesh.position.set(sx, 1.72, sz); mesh.rotation.y = angle; scene.add(mesh);
-  bullets.push({owner: f, x: sx, z: sz, dx, dz, dist: 0, range: isSuper ? BASE.srange : BASE.range, dmg: isSuper ? BASE.sdmg * f.mul * (1 + f.cells * 0.1) : dmgOf(f),
-    pierce: isSuper, speed: isSuper ? 44 : BASE.bspeed, rad: isSuper ? 1.15 : 0.6, hits: new Set(), mesh, sup: isSuper, life: 0});
+  bullets.push({owner: f, x: sx, z: sz, dx, dz, dist: 0, range: isSuper ? BASE.srange : BASE.range, dmg: isSuper ? BASE.sdmg * f.mul * (1 + f.cells * 0.1) : dmgOf(f) * (gold ? 2.5 : 1),
+    pierce: isSuper || gold, speed: isSuper ? 44 : BASE.bspeed, rad: isSuper ? 1.15 : 0.6, hits: new Set(), mesh, sup: isSuper, life: 0});
   // muzzle flash
   const fl = new THREE.Mesh(flashGeo, flashMat.clone()); fl.position.set(sx, 1.72, sz); scene.add(fl);
   fx.push({mesh: fl, t: 0, dur: 0.08, kind: 'flash'});
@@ -978,13 +994,13 @@ $('upBtn').onclick = () => {
 function gadState(id){ const g = GADGETS[id]; return save.level < g.lvl ? 'locked' : !save.owned.includes(id) ? 'buy' : save.gadget === id ? 'on' : 'own'; }
 function gadSlot(id, cur){
   const g = GADGETS[id], st = gadState(id), lbl = st === 'locked' ? 'Lv ' + g.lvl : st === 'buy' ? COIN_ICON + g.cost : '';
-  return `<button class="gs s-${st} ${cur === id ? 'cur' : ''}" data-g="${id}" aria-label="${g.name}"><span class="d"></span>${g.icon}${lbl ? `<small class="out">${lbl}</small>` : ''}</button>`;
+  return `<button class="gs s-${st} ${g.rare ? 'rare' : ''} ${cur === id ? 'cur' : ''}" data-g="${id}" aria-label="${g.name}"><span class="d"></span>${g.icon}${lbl ? `<small class="out">${lbl}</small>` : ''}</button>`;
 }
 let gpSel = 'smoke';
 function renderGadPop(){
   const g = GADGETS[gpSel], st = gadState(gpSel);
   $('gpTabs').innerHTML = Object.keys(GADGETS).map(id => gadSlot(id, gpSel)).join('');
-  $('gpIcon').innerHTML = g.icon; $('gpIcon').className = 'gbig s-' + st;
+  $('gpIcon').innerHTML = g.icon; $('gpIcon').className = 'gbig s-' + st + (g.rare ? ' rare' : ''); $('gpCard').classList.toggle('rare', !!g.rare); $('gpTag').classList.toggle('hide', !g.rare);
   $('gpName').textContent = g.name; $('gpInfo').innerHTML = g.info + '. <em>3</em> uses per match.';
   $('gpAct').innerHTML = st === 'locked' ? `<button class="buy out" disabled>Unlocks at power ${g.lvl}</button>`
     : st === 'buy' ? `<button class="buy out" data-buy="${gpSel}" ${save.coins < g.cost ? 'disabled' : ''}>Buy ${COIN_ICON}${g.cost}</button>`
@@ -1050,7 +1066,8 @@ function useGadget(){
     popDmg(player.x, 2.8, player.z, add, '#8bff9a', '+' + Math.round(add)); sparks(player.x, 1.5, player.z, M(0x8bff9a), 10, 4);
     sfx.gadget(500);
   } else {
-    player.boost = 4; sfx.gadget(700);
+    if (player.golden) return;
+    player.golden = true; sfx.gadget(900);
   }
   gd.uses--; save.stats.gadgets++; renderGad();
 }
@@ -1325,7 +1342,7 @@ function renderGame(dt){
   camera.position.set(camPos.x + (Math.random() - 0.5) * s, camPos.y, camPos.z + (Math.random() - 0.5) * s);
   camera.lookAt(camPos.x, 0, camPos.z - 15);
   sun.position.set(tx + 10, 24, tz + 8); sun.target.position.set(tx, 0, tz);
-  ring.position.set(player.x, 0.04, player.z); ring.visible = player.alive;
+  ring.position.set(player.x, 0.04, player.z); ring.visible = player.alive; ring.material.color.setHex(player.golden ? 0xffc928 : 0x55b34a);
   const inBush = player.alive && cellAt(player.x, player.z) === 2; bushMat.opacity = bushMat2.opacity = inBush ? 0.5 : 1;
 
   // aim line
